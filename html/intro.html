@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 新年快乐 · 星光序幕</title>
+  <link rel="stylesheet" href="../css/decorations.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f07b8d 0%, #df5068 50%, #f1876b 100%);
+    }
+
+    #canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    .progress-box {
+      position: absolute;
+      top: 66%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 260px;
+      max-width: 74vw;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      z-index: 12;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 99px;
+      box-shadow: 0 0 14px #ffffff;
+      transition: width 1.5s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .progress-label {
+      font-size: 13.5px;
+      color: rgba(255, 255, 255, 0.94);
+      letter-spacing: 1px;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(70, 32, 42, 0.42);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      text-decoration: none;
+    }
+    .back-btn svg { width: 18px; height: 18px; fill: #ffffff; }
+
+    .skip-btn {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      z-index: 50;
+      padding: 6px 14px;
+      border-radius: 99px;
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12.5px;
+      text-decoration: none;
+    }
+    .skip-btn:hover { background: rgba(255, 255, 255, 0.36); }
+  </style>
+</head>
+<body>
+  <a href="login.html" class="back-btn" title="返回登录页">
+    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+  </a>
+
+  <div class="festive-buntings">
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+  </div>
+
+  <div class="fairy-lights">
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+  </div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="progress-box" id="progressBox">
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+    <div class="progress-label">正在为你开启 2027 跨年仪式...</div>
+  </div>
+
+  <a href="ceremony.html" class="skip-btn">跳过开场 ➔</a>
+
+  <script>
+    (function () {
+      var canvas = document.getElementById('canvas');
+      var ctx = canvas.getContext('2d');
+      var sampleCanvas = document.createElement('canvas');
+      var sctx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+
+      var W = 0, H = 0;
+      var particles = [];
+      var snow = [];
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      for (var i = 0; i < 55; i++) {
+        snow.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 2.4 + 1,
+          vy: Math.random() * 0.7 + 0.3,
+          vx: (Math.random() - 0.5) * 0.4,
+          a: Math.random() * 0.48 + 0.18
+        });
+      }
+
+      var recipient = '亲爱的你';
+      try {
+        recipient = localStorage.getItem('ny2027_name') || sessionStorage.getItem('ny2027_name') || '亲爱的你';
+      } catch (e) {}
+
+      function morphText(text) {
+        var sw = Math.min(920, Math.max(320, Math.floor(W * 0.85)));
+        var sh = 180;
+        sampleCanvas.width = sw;
+        sampleCanvas.height = sh;
+        sctx.clearRect(0, 0, sw, sh);
+
+        var fs = Math.max(34, Math.min(96, Math.floor(sw / Math.max(4, text.length * 1.1))));
+        sctx.fillStyle = '#ffffff';
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.font = '800 ' + fs + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        sctx.fillText(text, sw / 2, sh / 2);
+
+        var data = sctx.getImageData(0, 0, sw, sh).data;
+        var step = W < 640 ? 4 : 3;
+        var pts = [];
+        for (var y = 0; y < sh; y += step) {
+          for (var x = 0; x < sw; x += step) {
+            if (data[(y * sw + x) * 4 + 3] > 140) {
+              pts.push({ x: W / 2 - sw / 2 + x, y: H * 0.44 - sh / 2 + y });
+            }
+          }
+        }
+
+        var next = [];
+        var stride = Math.max(1, Math.ceil(pts.length / 1100));
+        for (var k = 0; k < pts.length; k += stride) {
+          var p = pts[k];
+          var old = particles[next.length % Math.max(1, particles.length)];
+          next.push({
+            x: old ? old.x : Math.random() * W,
+            y: old ? old.y : Math.random() * H,
+            vx: (Math.random() - 0.5) * 14,
+            vy: (Math.random() - 0.5) * 14,
+            tx: p.x,
+            ty: p.y,
+            r: 1.4 + Math.random() * 1.3
+          });
+        }
+        particles = next;
+      }
+
+      function render() {
+        ctx.clearRect(0, 0, W, H);
+
+        for (var i = 0; i < snow.length; i++) {
+          var s = snow[i];
+          s.y += s.vy;
+          s.x += s.vx;
+          if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
+          ctx.fillStyle = 'rgba(255,255,255,' + s.a + ')';
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        for (var j = 0; j < particles.length; j++) {
+          var pt = particles[j];
+          pt.vx = (pt.vx + (pt.tx - pt.x) * 0.085) * 0.78;
+          pt.vy = (pt.vy + (pt.ty - pt.y) * 0.085) * 0.78;
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          ctx.fillStyle = 'rgba(255, 252, 238, 0.94)';
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        requestAnimationFrame(render);
+      }
+      render();
+
+      // 流畅三段点阵汇聚剧本 -> 进度条 -> 进入阶段三
+      morphText('Hi ' + recipient);
+      setTimeout(function () { morphText('再见 2026'); }, 1750);
+      setTimeout(function () { morphText('2027 新年快乐'); }, 3450);
+      setTimeout(function () {
+        var box = document.getElementById('progressBox');
+        var bar = document.getElementById('progressBar');
+        box.style.display = 'flex';
+        setTimeout(function () { bar.style.width = '100%'; }, 60);
+      }, 4900);
+      setTimeout(function () {
+        window.location.href = 'ceremony.html';
+      }, 6650);
+    })();
+  </script>
+</body>
+</html>

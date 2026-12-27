@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 新年快乐 · 宇宙烟花终极彩蛋</title>
+  <link rel="stylesheet" href="../css/decorations.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #04050b;
+      user-select: none;
+    }
+
+    #canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: crosshair;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      text-decoration: none;
+      transition: background-color 0.2s ease;
+    }
+    .back-btn:hover { background: rgba(255, 255, 255, 0.3); }
+    .back-btn svg { width: 18px; height: 18px; fill: #ffffff; }
+
+    .glowing-title {
+      position: fixed;
+      top: 9%;
+      left: 50%;
+      transform: translateX(-50%);
+      color: #ffffff;
+      font-size: clamp(26px, 4.4vw, 50px);
+      font-weight: 800;
+      letter-spacing: 3px;
+      white-space: nowrap;
+      z-index: 10;
+      pointer-events: none;
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.9), 0 0 26px #ff4d79, 0 0 54px #ff2e63;
+      animation: glowPulse 2.4s ease-in-out infinite alternate;
+    }
+
+    @keyframes glowPulse {
+      0% { transform: translateX(-50%) scale(0.98); opacity: 0.92; }
+      100% { transform: translateX(-50%) scale(1.03); opacity: 1; }
+    }
+
+    .blessing-box {
+      position: fixed;
+      bottom: 84px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      pointer-events: none;
+      width: 90vw;
+      max-width: 580px;
+      text-align: center;
+    }
+
+    .blessing-card {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.38);
+      padding: 16px 26px;
+      border-radius: 22px;
+      box-shadow: 0 10px 36px rgba(255, 82, 128, 0.3);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .blessing-card.switching { opacity: 0; transform: translateY(10px) scale(0.96); }
+
+    .blessing-title {
+      font-size: clamp(18px, 3vw, 26px);
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 0 14px rgba(255, 92, 138, 0.8);
+      margin-bottom: 6px;
+    }
+    .blessing-sub {
+      font-size: 14px;
+      color: #ffe89e;
+      letter-spacing: 1px;
+    }
+
+    .bottom-controls {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .cosmic-btn {
+      padding: 8px 18px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 224, 150, 0.72);
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      color: #fff6d6;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .cosmic-btn:hover {
+      background: #e84a5f;
+      border-color: #ffffff;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .drag-hint {
+      position: fixed;
+      top: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12.5px;
+      color: rgba(255, 240, 210, 0.72);
+      z-index: 10;
+      pointer-events: none;
+      letter-spacing: 1px;
+    }
+  </style>
+</head>
+<body>
+  <a href="memories.html" class="back-btn" title="返回 12 幕回忆画卷">
+    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+  </a>
+
+  <div class="glowing-title" id="glowTitle">亲爱的你 · 2027 新年快乐!</div>
+  <div class="drag-hint">拖拽屏幕可 3D 旋转星空粒子字 · 轻点任意处绽放满天大烟花 ✨</div>
+
+  <canvas id="canvas"></canvas>
+
+  <div class="blessing-box">
+    <div class="blessing-card" id="blessingCard">
+      <div class="blessing-title" id="bTitle">2027 岁岁常欢愉，万事皆胜意！</div>
+      <div class="blessing-sub" id="bSub">告别 2026 的一切疲惫，奔赴满天星河与热爱</div>
+    </div>
+  </div>
+
+  <div class="bottom-controls">
+    <button type="button" class="cosmic-btn" id="btnSalvo">🎆 齐放十响盛典烟花</button>
+    <button type="button" class="cosmic-btn" id="btnNextWord">✨ 切换 3D 星空字</button>
+    <button type="button" class="cosmic-btn" onclick="window.location.href='memories.html'">📖 回顾十二幕画卷</button>
+  </div>
+
+  <script>
+    (function () {
+      var recipient = '亲爱的你';
+      try {
+        recipient = localStorage.getItem('ny2027_name') || sessionStorage.getItem('ny2027_name') || '亲爱的你';
+      } catch (e) {}
+      document.getElementById('glowTitle').textContent = recipient + ' · 2027 新年快乐!';
+
+      var canvas = document.getElementById('canvas');
+      var ctx = canvas.getContext('2d');
+      var sample = document.createElement('canvas');
+      var sctx = sample.getContext('2d', { willReadFrequently: true });
+      var W = 0, H = 0;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resize);
+      resize();
+
+      // 深空背景星海
+      var stars = [];
+      for (var i = 0; i < 160; i++) {
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: Math.random() * 1.5 + 0.5,
+          a: Math.random() * 0.7 + 0.2,
+          sp: Math.random() * 2 + 1
+        });
+      }
+
+      // 3D 旋转粒子字
+      var words = [recipient + ' 2027', '2027 新年快乐', '万事胜意', '暴富且自由'];
+      var wordIdx = 0;
+      var textPts = [];
+      var rotY = 0, rotX = 0;
+      var dragging = false, lastX = 0, lastY = 0;
+
+      function buildWord(text) {
+        var sw = Math.min(880, Math.max(320, Math.floor(W * 0.8)));
+        var sh = 160;
+        sample.width = sw;
+        sample.height = sh;
+        sctx.clearRect(0, 0, sw, sh);
+        var fs = Math.max(32, Math.min(82, Math.floor(sw / Math.max(4, text.length * 1.05))));
+        sctx.fillStyle = '#ffffff';
+        sctx.textAlign = 'center';
+        sctx.textBaseline = 'middle';
+        sctx.font = '800 ' + fs + 'px "PingFang SC", "Microsoft YaHei", sans-serif';
+        sctx.fillText(text, sw / 2, sh / 2);
+
+        var data = sctx.getImageData(0, 0, sw, sh).data;
+        var step = W < 640 ? 4 : 3;
+        var pts = [];
+        for (var y = 0; y < sh; y += step) {
+          for (var x = 0; x < sw; x += step) {
+            if (data[(y * sw + x) * 4 + 3] > 140) {
+              pts.push({
+                tx: x - sw / 2,
+                ty: y - sh / 2,
+                tz: (Math.random() - 0.5) * 26,
+                x: (Math.random() - 0.5) * W * 0.8,
+                y: (Math.random() - 0.5) * H * 0.6,
+                z: (Math.random() - 0.5) * 300,
+                r: 1.2 + Math.random() * 1.2,
+                color: Math.random() > 0.35 ? '#fff7d6' : '#ff9ebb'
+              });
+            }
+          }
+        }
+        textPts = pts.slice(0, 1400);
+      }
+      buildWord(words[0]);
+
+      // 多彩多层物理烟花
+      var rockets = [];
+      var sparks = [];
+      var palettes = [
+        ['#fff6d6', '#ffd166', '#ff9f43'],
+        ['#ffe6ee', '#ff758c', '#ff3366'],
+        ['#e6fff9', '#64dfdf', '#ffd166'],
+        ['#f3e8ff', '#c084fc', '#f472b6']
+      ];
+
+      function launchFirework(tx, ty) {
+        var x = tx || (W * (0.14 + Math.random() * 0.72));
+        var y = ty || (H * (0.14 + Math.random() * 0.36));
+        rockets.push({
+          sx: x + (Math.random() - 0.5) * 120,
+          sy: H + 10,
+          tx: x,
+          ty: y,
+          t: 0,
+          dur: 0.55 + Math.random() * 0.2,
+          pal: palettes[Math.floor(Math.random() * palettes.length)],
+          trail: []
+        });
+      }
+
+      function explode(r) {
+        var count = 78;
+        for (var i = 0; i < count; i++) {
+          var a = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
+          var s = 2.2 + Math.random() * 4.5;
+          sparks.push({
+            x: r.tx, y: r.ty,
+            vx: Math.cos(a) * s,
+            vy: Math.sin(a) * s,
+            alpha: 1,
+            decay: 0.012 + Math.random() * 0.012,
+            color: r.pal[i % r.pal.length],
+            r: 1.6 + Math.random() * 1.4
+          });
+        }
+      }
+
+      // 鼠标拖拽 3D 旋转 / 单击发射烟花
+      var downX = 0, downY = 0;
+      canvas.addEventListener('pointerdown', function (e) {
+        dragging = true; lastX = downX = e.clientX; lastY = downY = e.clientY;
+      });
+      window.addEventListener('pointermove', function (e) {
+        if (!dragging) return;
+        rotY += (e.clientX - lastX) * 0.006;
+        rotX += (e.clientY - lastY) * 0.005;
+        lastX = e.clientX; lastY = e.clientY;
+      });
+      window.addEventListener('pointerup', function (e) {
+        if (!dragging) return;
+        dragging = false;
+        if (Math.hypot(e.clientX - downX, e.clientY - downY) < 8) {
+          launchFirework(e.clientX, e.clientY);
+        }
+      });
+
+      document.getElementById('btnSalvo').addEventListener('click', function () {
+        for (var i = 0; i < 10; i++) {
+          setTimeout(function () { launchFirework(); }, i * 190);
+        }
+      });
+
+      document.getElementById('btnNextWord').addEventListener('click', function () {
+        wordIdx = (wordIdx + 1) % words.length;
+        buildWord(words[wordIdx]);
+        launchFirework(W * 0.3, H * 0.25);
+        launchFirework(W * 0.7, H * 0.25);
+      });
+
+      // 自动烟花与祝福弹卡轮播
+      setInterval(function () { launchFirework(); }, 1350);
+      launchFirework(W * 0.28, H * 0.24);
+      setTimeout(function () { launchFirework(W * 0.72, H * 0.22); }, 500);
+
+      var blessings = [
+        ['2027 岁岁常欢愉，万事皆胜意！', '告别 2026 的一切疲惫，奔赴满天星河与热爱'],
+        [recipient + '，新年暴富且自由！', '愿你的每一份期待都有滚烫回响，所求皆如愿'],
+        ['愿家人安康，灯火可亲！', '三餐四季皆温柔，平安顺遂伴随 2027 每一天'],
+        ['山高水长，我们来年顶峰相见！', '愿你永远眼里有光、嘴角带笑、自在发光']
+      ];
+      var bIdx = 0;
+      setInterval(function () {
+        bIdx = (bIdx + 1) % blessings.length;
+        var card = document.getElementById('blessingCard');
+        card.classList.add('switching');
+        setTimeout(function () {
+          document.getElementById('bTitle').textContent = blessings[bIdx][0];
+          document.getElementById('bSub').textContent = blessings[bIdx][1];
+          card.classList.remove('switching');
+        }, 420);
+      }, 4200);
+
+      var frame = 0;
+      function loop() {
+        frame += 0.016;
+        ctx.fillStyle = 'rgba(4, 5, 11, 0.22)';
+        ctx.fillRect(0, 0, W, H);
+
+        // 星空
+        for (var i = 0; i < stars.length; i++) {
+          var st = stars[i];
+          var al = st.a * (0.55 + 0.45 * Math.sin(frame * st.sp + i));
+          ctx.fillStyle = 'rgba(255,248,230,' + al.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 3D 粒子字缓速自转 + 弹簧汇聚
+        if (!dragging) rotY += 0.004;
+        var cosY = Math.cos(rotY), sinY = Math.sin(rotY);
+        var cosX = Math.cos(rotX), sinX = Math.sin(rotX);
+        var fov = 540;
+        for (var k = 0; k < textPts.length; k++) {
+          var p = textPts[k];
+          p.x += (p.tx - p.x) * 0.08;
+          p.y += (p.ty - p.y) * 0.08;
+          p.z += (p.tz - p.z) * 0.08;
+
+          var x1 = p.x * cosY - p.z * sinY;
+          var z1 = p.x * sinY + p.z * cosY;
+          var y2 = p.y * cosX - z1 * sinX;
+          var z2 = p.y * sinX + z1 * cosX;
+
+          var scale = fov / Math.max(120, fov + z2);
+          var sx = W / 2 + x1 * scale;
+          var sy = H * 0.47 + y2 * scale;
+          ctx.fillStyle = p.color;
+          ctx.beginPath();
+          ctx.arc(sx, sy, Math.max(0.8, p.r * scale), 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 上升礼花弹
+        for (var rIdx = rockets.length - 1; rIdx >= 0; rIdx--) {
+          var rk = rockets[rIdx];
+          rk.t += 0.016 / rk.dur;
+          var ease = 1 - Math.pow(1 - Math.min(1, rk.t), 2);
+          var rx = rk.sx + (rk.tx - rk.sx) * ease;
+          var ry = rk.sy + (rk.ty - rk.sy) * ease;
+          ctx.fillStyle = '#fff5d1';
+          ctx.beginPath();
+          ctx.arc(rx, ry, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          if (rk.t >= 1) { explode(rk); rockets.splice(rIdx, 1); }
+        }
+
+        // 烟花粒子
+        for (var sIdx = sparks.length - 1; sIdx >= 0; sIdx--) {
+          var sp = sparks[sIdx];
+          sp.vx *= 0.98;
+          sp.vy = sp.vy * 0.98 + 0.055;
+          sp.x += sp.vx;
+          sp.y += sp.vy;
+          sp.alpha -= sp.decay;
+          if (sp.alpha <= 0.02) { sparks.splice(sIdx, 1); continue; }
+          ctx.globalAlpha = sp.alpha;
+          ctx.fillStyle = sp.color;
+          ctx.beginPath();
+          ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+
+        requestAnimationFrame(loop);
+      }
+      loop();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 跨年许愿仪式</title>
+  <link rel="stylesheet" href="../css/decorations.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f07b8d 0%, #de4f68 50%, #f1876b 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .back-btn {
+      position: fixed;
+      top: 18px;
+      left: 18px;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(70, 32, 42, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 50;
+      text-decoration: none;
+    }
+    .back-btn svg { width: 18px; height: 18px; fill: #ffffff; }
+
+    .ceremony-wrapper {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 92vw;
+      max-width: 500px;
+      padding: 28px 24px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 46px rgba(140, 26, 48, 0.24);
+    }
+
+    /* 精致 CSS 新年红灯笼与许愿烛火 */
+    .lantern-stage {
+      position: relative;
+      width: 180px;
+      height: 196px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: transform 0.25s ease;
+    }
+    .lantern-stage:hover { transform: scale(1.04); }
+
+    .lantern-cord {
+      width: 3px;
+      height: 18px;
+      background: #ffd166;
+    }
+    .lantern-cap {
+      width: 58px;
+      height: 12px;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #b88424, #ffe28a, #b88424);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+    .lantern-body {
+      position: relative;
+      width: 132px;
+      height: 106px;
+      border-radius: 62px / 52px;
+      background: radial-gradient(circle at 50% 45%, #ff8266 0%, #d92c32 58%, #9e171d 100%);
+      border: 2.5px solid #ffd166;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 26px rgba(176, 22, 34, 0.35);
+      transition: box-shadow 0.4s ease, filter 0.4s ease;
+    }
+    .lantern-stage.lit .lantern-body {
+      box-shadow: 0 0 38px rgba(255, 220, 108, 0.92), 0 0 70px rgba(255, 130, 80, 0.65);
+      filter: brightness(1.12);
+    }
+
+    .lantern-rib {
+      position: absolute;
+      inset: 4px 24px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 218, 122, 0.45);
+      pointer-events: none;
+    }
+
+    .lantern-medallion {
+      position: relative;
+      z-index: 2;
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #fff3d2;
+      border: 2px solid #e6a832;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      color: #c62828;
+      font-weight: 800;
+      line-height: 1.1;
+      font-size: 15px;
+    }
+
+    .lantern-tassel {
+      width: 6px;
+      height: 34px;
+      background: linear-gradient(180deg, #ffd166, #d92c32);
+      border-radius: 0 0 4px 4px;
+      animation: tasselSway 2.4s ease-in-out infinite alternate;
+      transform-origin: top center;
+    }
+    @keyframes tasselSway {
+      0% { transform: rotate(-6deg); }
+      100% { transform: rotate(6deg); }
+    }
+
+    .tap-hint {
+      font-size: 13px;
+      color: #fff6cc;
+      background: rgba(155, 26, 46, 0.36);
+      padding: 4px 14px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      font-weight: 600;
+    }
+
+    .ceremony-title {
+      font-size: 28px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 2px 10px rgba(130, 20, 42, 0.25);
+      margin-bottom: 8px;
+    }
+
+    .ceremony-question {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.95);
+      line-height: 1.7;
+      margin-bottom: 22px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      min-height: 54px;
+    }
+
+    .btn-yes {
+      padding: 12px 28px;
+      border-radius: 99px;
+      border: 2px solid #fff3c4;
+      background: #ffffff;
+      color: #d93855;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(130, 20, 42, 0.24);
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+    .btn-yes:hover {
+      transform: translateY(-2px) scale(1.04);
+      box-shadow: 0 12px 28px rgba(130, 20, 42, 0.34);
+    }
+
+    .btn-no {
+      padding: 12px 24px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: not-allowed;
+      transition: left 0.16s ease, top 0.16s ease, transform 0.16s ease;
+    }
+
+    .tease-msg {
+      margin-top: 14px;
+      min-height: 22px;
+      font-size: 13.5px;
+      color: #fff4b8;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <a href="login.html" class="back-btn" title="返回登录页">
+    <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+  </a>
+
+  <div class="festive-buntings">
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+  </div>
+
+  <div class="fairy-lights">
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+  </div>
+
+  <ul class="bg-bubbles" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <div class="ceremony-wrapper">
+    <div class="lantern-stage" id="lanternStage" title="点击点亮 2027 新年许愿红灯笼">
+      <div class="lantern-cord"></div>
+      <div class="lantern-cap"></div>
+      <div class="lantern-body">
+        <div class="lantern-rib"></div>
+        <div class="lantern-medallion">
+          <span>2027</span>
+          <span style="font-size:13px;">大吉</span>
+        </div>
+      </div>
+      <div class="lantern-cap" style="width:48px; height:9px;"></div>
+      <div class="lantern-tassel"></div>
+    </div>
+
+    <div class="tap-hint" id="tapHint">✨ 点击上方红灯笼，点亮 2027 新年好运 ✨</div>
+
+    <h1 class="ceremony-title" id="ceremonyTitle">2027 新年快乐</h1>
+    <p class="ceremony-question" id="ceremonyQuestion">
+      亲爱的你，2026 的故事已经打包完毕，<br />准备好一起拆开 12 幕专属跨年回忆画卷了吗？
+    </p>
+
+    <div class="choice-row">
+      <button type="button" class="btn-yes" id="btnYes">必须一起跨年！✨</button>
+      <button type="button" class="btn-no" id="btnNo">还没准备好</button>
+    </div>
+
+    <div class="tease-msg" id="teaseMsg"></div>
+  </div>
+
+  <script>
+    (function () {
+      var name = '亲爱的你';
+      try {
+        name = localStorage.getItem('ny2027_name') || sessionStorage.getItem('ny2027_name') || '亲爱的你';
+      } catch (e) {}
+
+      document.getElementById('ceremonyTitle').textContent = name + ' · 2027 新年快乐';
+      document.getElementById('ceremonyQuestion').innerHTML =
+        name + '，2026 的温暖记忆都已装订成册，<br />准备好一起拆开 12 幕专属跨年回忆画卷了吗？';
+
+      var lantern = document.getElementById('lanternStage');
+      var tapHint = document.getElementById('tapHint');
+      lantern.addEventListener('click', function () {
+        lantern.classList.add('lit');
+        tapHint.textContent = '🏮 2027 鸿运灯笼已点亮！快点击下方进入回忆长卷 🏮';
+        try { window.parent.postMessage({ action: 'playMusic' }, '*'); } catch (e) {}
+      });
+
+      // 自动点亮暖灯（1.2秒后柔和亮起，同时支持手动点击）
+      setTimeout(function () { lantern.classList.add('lit'); }, 1100);
+
+      document.getElementById('btnYes').addEventListener('click', function () {
+        try { window.parent.postMessage({ action: 'playMusic' }, '*'); } catch (e) {}
+        window.location.href = 'memories.html';
+      });
+
+      // 经典趣味闪避逃逸按钮
+      var btnNo = document.getElementById('btnNo');
+      var teaseMsg = document.getElementById('teaseMsg');
+      var teases = [
+        '休想点到我！2027 必须一起跨年！😜',
+        '这个按钮有闪现技能，快点左边那个啦 ✨',
+        '别挣扎了，回忆画卷里全是惊喜哦 🎁',
+        '抓不到吧哈哈~ 2027 好运已经锁定你啦！'
+      ];
+      var dodgeCount = 0;
+
+      function dodge(e) {
+        if (e) e.preventDefault();
+        btnNo.style.position = 'fixed';
+        var maxX = Math.max(40, window.innerWidth - 150);
+        var maxY = Math.max(70, window.innerHeight - 90);
+        btnNo.style.left = (24 + Math.random() * (maxX - 24)) + 'px';
+        btnNo.style.top = (64 + Math.random() * (maxY - 64)) + 'px';
+        teaseMsg.textContent = teases[dodgeCount % teases.length];
+        dodgeCount++;
+      }
+
+      btnNo.addEventListener('mouseenter', dodge);
+      btnNo.addEventListener('touchstart', dodge, { passive: false });
+      btnNo.addEventListener('click', dodge);
+    })();
+  </script>
+</body>
+</html>

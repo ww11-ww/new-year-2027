@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>2027 新年快乐 · 跨年祝福盛典</title>
+  <link rel="stylesheet" href="css/decorations.css" />
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: linear-gradient(135deg, #e9697b 0%, #d84a62 52%, #ef836b 100%);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .iframepage {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <!-- 支持在 audio/bgm.mp3 放入自定义歌曲，也支持在右上角黑胶唱片直接导入本地 MP3，未导入时自动演奏内置暖冬跨年钢琴曲 -->
+  <audio id="bgm" loop preload="auto" playsinline webkit-playsinline></audio>
+  <input type="file" id="bgmFileInput" accept="audio/*" hidden />
+
+  <!-- 常驻顶层的精致旋转黑胶唱片音乐盒（跨 5 大阶段无缝连播） -->
+  <div class="vinyl-player-widget" id="vinylWidget" title="点击播放 / 暂停音乐">
+    <div class="vinyl-turntable" id="turntableBtn">
+      <div class="vinyl-disc" id="vinylDisc">
+        <div class="vinyl-sheen"></div>
+        <div class="vinyl-strobe-dot dot-top"></div>
+        <div class="vinyl-strobe-dot dot-right"></div>
+        <div class="vinyl-strobe-dot dot-bottom"></div>
+        <div class="vinyl-strobe-dot dot-left"></div>
+        <div class="vinyl-center-label">
+          <div class="label-half-top"></div>
+          <div class="label-half-bottom"></div>
+          <div class="vinyl-center-hole"></div>
+        </div>
+      </div>
+
+      <div class="vinyl-floating-notes">
+        <span class="v-note v-note-1">♪</span>
+        <span class="v-note v-note-2">♫</span>
+        <span class="v-note v-note-3">♩</span>
+      </div>
+
+      <div class="vinyl-arm" id="vinylArm">
+        <div class="vinyl-arm-base"></div>
+        <div class="vinyl-arm-rod"></div>
+        <div class="vinyl-arm-head"></div>
+      </div>
+    </div>
+
+    <div class="vinyl-info">
+      <div class="song-header-row">
+        <div class="song-title-group">
+          <span class="song-name" id="songName">🎵 友谊地久天长 · 跨年钢琴</span>
+          <div class="audio-eq-wave">
+            <span class="eq-bar bar-1"></span>
+            <span class="eq-bar bar-2"></span>
+            <span class="eq-bar bar-3"></span>
+            <span class="eq-bar bar-4"></span>
+          </div>
+        </div>
+        <span class="song-time" id="songTime">00:00 / 02:30</span>
+      </div>
+
+      <div class="song-progress-track" id="songProgressTrack" title="点击调节进度">
+        <div class="song-progress-fill" id="songProgressFill">
+          <div class="song-progress-head"></div>
+        </div>
+      </div>
+
+      <div class="vinyl-controls-mini">
+        <button type="button" class="vinyl-mini-btn" id="btnSwitchTrack">切换内置曲</button>
+        <button type="button" class="vinyl-mini-btn" id="btnImportBgm">导入本地 MP3</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 五阶段剧情舞台 iframe -->
+  <iframe
+    src="./html/login.html"
+    id="iframepage"
+    class="iframepage"
+    frameborder="0"
+    allow="autoplay; fullscreen"
+  ></iframe>
+
+  <script src="js/story-store.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var bgm = document.getElementById('bgm');
+      var bgmFileInput = document.getElementById('bgmFileInput');
+      var vinylDisc = document.getElementById('vinylDisc');
+      var vinylArm = document.getElementById('vinylArm');
+      var vinylWidget = document.getElementById('vinylWidget');
+      var songNameEl = document.getElementById('songName');
+      var songTimeEl = document.getElementById('songTime');
+      var progressTrack = document.getElementById('songProgressTrack');
+      var progressFill = document.getElementById('songProgressFill');
+
+      // 内置两首优美纯音乐（无外部音频依赖，开箱即播）
+      var NOTE = {
+        C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
+        C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
+        C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,C6:1046.50
+      };
+
+      var BUILTIN = [
+        {
+          title: '🎵 友谊地久天长 · 跨年钢琴',
+          tempo: 470,
+          steps: [
+            ['G4',1,'C3'],['C5',1.5,'C3'],['C5',0.5,null],['C5',1,'G3'],['E5',1,'E3'],
+            ['D5',1.5,'G3'],['C5',0.5,null],['D5',1,'B3'],['E5',1,'G3'],
+            ['C5',1.5,'C3'],['C5',0.5,null],['E5',1,'E3'],['G5',1,'G3'],
+            ['A5',3,'F3'],['A5',1,'F3'],
+            ['G5',1.5,'C3'],['E5',0.5,null],['E5',1,'G3'],['C5',1,'E3'],
+            ['D5',1.5,'G3'],['C5',0.5,null],['D5',1,'B3'],['E5',1,'G3'],
+            ['C5',1.5,'A3'],['A4',0.5,null],['A4',1,'F3'],['G4',1,'G3'],
+            ['C5',3.5,'C3'],[null,0.5,null]
+          ]
+        },
+        {
+          title: '🎵 星河跨年夜 · 暖心八音盒',
+          tempo: 420,
+          steps: [
+            ['G5',1,'C3'],['E5',0.5,null],['G5',0.5,null],['A5',1,'F3'],['G5',1,'C3'],
+            ['E5',1,'E3'],['D5',0.5,null],['E5',0.5,null],['C5',2,'C3'],
+            ['D5',1,'G3'],['E5',0.5,null],['G5',0.5,null],['A5',1,'A3'],['C6',1,'F3'],
+            ['A5',1,'F3'],['G5',3,'G3'],
+            ['C6',1,'C3'],['A5',0.5,null],['G5',0.5,null],['E5',1,'E3'],['G5',1,'G3'],
+            ['A5',1,'F3'],['G5',0.5,null],['E5',0.5,null],['D5',2,'G3'],
+            ['E5',1,'C3'],['D5',0.5,null],['C5',0.5,null],['D5',1,'G3'],['E5',1,'E3'],
+            ['G5',1,'G3'],['C5',3,'C3']
+          ]
+        }
+      ];
+
+      var mode = 'builtin'; // 'builtin' | 'local'
+      var builtinIdx = 0;
+      var isPlaying = false;
+      var audioCtx = null;
+      var masterGain = null;
+      var stepIdx = 0;
+      var synthTimer = null;
+      var customUrl = null;
+      var rafId = null;
+
+      function formatTime(sec) {
+        if (!sec || isNaN(sec)) return '00:00';
+        var m = Math.floor(sec / 60);
+        var s = Math.floor(sec % 60);
+        return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+      }
+
+      function syncVisual(playing) {
+        isPlaying = playing;
+        vinylDisc.classList.toggle('playing', playing);
+        vinylArm.classList.toggle('playing', playing);
+        vinylWidget.classList.toggle('playing', playing);
+      }
+
+      function ensureCtx() {
+        if (audioCtx) {
+          if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+          return true;
+        }
+        var AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return false;
+        audioCtx = new AC();
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0.42;
+
+        var delay = audioCtx.createDelay(1.0);
+        delay.delayTime.value = 0.3;
+        var fb = audioCtx.createGain();
+        fb.gain.value = 0.25;
+        masterGain.connect(audioCtx.destination);
+        masterGain.connect(delay);
+        delay.connect(fb);
+        fb.connect(delay);
+        delay.connect(audioCtx.destination);
+        return true;
+      }
+
+      function playSynthTone(freq, dur, isBass) {
+        if (!audioCtx) return;
+        var now = audioCtx.currentTime;
+        var osc = audioCtx.createOscillator();
+        var env = audioCtx.createGain();
+        osc.type = isBass ? 'sine' : 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        env.gain.setValueAtTime(0.0001, now);
+        env.gain.linearRampToValueAtTime(isBass ? 0.14 : 0.24, now + 0.018);
+        env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.85, dur * 1.65));
+        osc.connect(env);
+        env.connect(masterGain);
+        osc.start(now);
+        osc.stop(now + Math.max(0.9, dur * 1.7));
+      }
+
+      function tickSynth() {
+        if (!isPlaying || mode !== 'builtin') return;
+        var tr = BUILTIN[builtinIdx];
+        var item = tr.steps[stepIdx % tr.steps.length];
+        stepIdx++;
+        var dur = (item[1] * tr.tempo) / 1000;
+        if (item[0] && NOTE[item[0]]) playSynthTone(NOTE[item[0]], dur, false);
+        if (item[2] && NOTE[item[2]]) playSynthTone(NOTE[item[2]], dur * 1.35, true);
+
+        var pct = ((stepIdx % tr.steps.length) / tr.steps.length) * 100;
+        progressFill.style.width = pct.toFixed(1) + '%';
+        songTimeEl.textContent = formatTime(stepIdx * 0.65) + ' / 循 环';
+
+        synthTimer = setTimeout(tickSynth, item[1] * tr.tempo);
+      }
+
+      function updateLocalProgress() {
+        if (mode !== 'local') return;
+        var cur = bgm.currentTime || 0;
+        var dur = (bgm.duration && !isNaN(bgm.duration)) ? bgm.duration : 180;
+        progressFill.style.width = Math.min(100, (cur / dur) * 100) + '%';
+        songTimeEl.textContent = formatTime(cur) + ' / ' + formatTime(dur);
+        if (isPlaying) rafId = requestAnimationFrame(updateLocalProgress);
+      }
+
+      function playMusic() {
+        clearTimeout(synthTimer);
+        cancelAnimationFrame(rafId);
+
+        if (mode === 'local' && bgm.src) {
+          bgm.muted = false;
+          var p = bgm.play();
+          if (p && p.then) {
+            p.then(function () {
+              syncVisual(true);
+              rafId = requestAnimationFrame(updateLocalProgress);
+            }).catch(function () {});
+          }
+        } else {
+          if (!ensureCtx()) return;
+          syncVisual(true);
+          tickSynth();
+        }
+      }
+
+      function pauseMusic() {
+        clearTimeout(synthTimer);
+        cancelAnimationFrame(rafId);
+        if (!bgm.paused) bgm.pause();
+        syncVisual(false);
+      }
+
+      function toggleMusic() {
+        if (isPlaying) pauseMusic();
+        else playMusic();
+      }
+
+      vinylWidget.addEventListener('click', function (e) {
+        if (e.target.closest('.vinyl-controls-mini') || e.target.closest('#songProgressTrack')) return;
+        toggleMusic();
+      });
+
+      progressTrack.addEventListener('click', function (e) {
+        e.stopPropagation();
+        if (mode !== 'local' || !bgm.duration) return;
+        var rect = progressTrack.getBoundingClientRect();
+        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        bgm.currentTime = ratio * bgm.duration;
+        updateLocalProgress();
+      });
+
+      document.getElementById('btnSwitchTrack').addEventListener('click', function (e) {
+        e.stopPropagation();
+        pauseMusic();
+        mode = 'builtin';
+        builtinIdx = (builtinIdx + 1) % BUILTIN.length;
+        stepIdx = 0;
+        songNameEl.textContent = BUILTIN[builtinIdx].title;
+        playMusic();
+      });
+
+      document.getElementById('btnImportBgm').addEventListener('click', function (e) {
+        e.stopPropagation();
+        bgmFileInput.click();
+      });
+
+      bgmFileInput.addEventListener('change', async function () {
+        var file = bgmFileInput.files && bgmFileInput.files[0];
+        bgmFileInput.value = '';
+        if (!file) return;
+        await window.NYStoryStore.saveBgm(file);
+        loadCustomBlob(file, file.name.replace(/\.[^.]+$/, ''), true);
+      });
+
+      function loadCustomBlob(blob, name, autoPlay) {
+        if (customUrl) URL.revokeObjectURL(customUrl);
+        customUrl = URL.createObjectURL(blob);
+        pauseMusic();
+        mode = 'local';
+        bgm.src = customUrl;
+        songNameEl.textContent = '🎵 ' + name;
+        if (autoPlay) playMusic();
+      }
+
+      // 恢复用户之前导入过的本地音乐
+      if (window.NYStoryStore) {
+        window.NYStoryStore.getBgm().then(function (rec) {
+          if (rec && rec.blob) {
+            loadCustomBlob(rec.blob, rec.name, false);
+          }
+        }).catch(function () {});
+      }
+
+      // 微信内置浏览器自动播放桥接 + 移动端首次触碰解锁音频
+      document.addEventListener('WeixinJSBridgeReady', function () {
+        if (!isPlaying) playMusic();
+      }, false);
+
+      ['touchstart', 'pointerdown'].forEach(function (evt) {
+        window.addEventListener(evt, function unlockOnce() {
+          if (audioCtx && audioCtx.state === 'suspended') {
+            audioCtx.resume().catch(function () {});
+          }
+        }, { passive: true });
+      });
+
+      // 接收 iframe 内部登录成功或点击触发音乐的消息
+      window.addEventListener('message', function (e) {
+        if (e.data && (e.data.type === 'LOGIN_SUCCESS' || e.data.action === 'playMusic')) {
+          if (!isPlaying) playMusic();
+        }
+      });
+
+      window.playMusic = playMusic;
+    })();
+  </script>
+</body>
+</html>

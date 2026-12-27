@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>2027 跨年密函 · 登录解锁</title>
+  <link rel="stylesheet" href="../css/decorations.css" />
+  <style>
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(135deg, #f07b8d 0%, #de4f68 50%, #f1876b 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .wrapper {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 380px;
+      padding: 20px 16px;
+      text-align: center;
+      z-index: 10;
+      position: relative;
+    }
+
+    .secret-archive-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px dashed rgba(255, 255, 255, 0.78);
+      padding: 4px 14px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 10px;
+      letter-spacing: 1.5px;
+    }
+
+    .container h1 {
+      font-size: 34px;
+      color: #ffffff;
+      margin-bottom: 22px;
+      font-weight: 600;
+      letter-spacing: 2.5px;
+      text-shadow: 0 3px 12px rgba(130, 20, 42, 0.25);
+    }
+
+    form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    form input {
+      width: 100%;
+      max-width: 290px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.45);
+      outline: none;
+      background: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      font-size: 15.5px;
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 0 15px;
+      transition: all 0.25s ease;
+    }
+
+    form input::placeholder { color: rgba(255, 255, 255, 0.88); }
+    form input:focus {
+      background: rgba(255, 255, 255, 0.82);
+      color: #4a2e35;
+      border-color: #ffffff;
+    }
+
+    form button {
+      width: 100%;
+      max-width: 290px;
+      height: 46px;
+      border-radius: 8px;
+      border: none;
+      background: #ffffff;
+      color: #d9445f;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(130, 20, 42, 0.2);
+      transition: all 0.25s ease;
+      margin-top: 4px;
+    }
+
+    form button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(130, 20, 42, 0.28);
+    }
+
+    .login-tip {
+      margin-top: 14px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .login-tip span {
+      color: #fff4b8;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .error-msg {
+      min-height: 20px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #fff3b0;
+      font-weight: 600;
+    }
+
+    .dossier-card {
+      margin: 16px auto 0;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
+      border-radius: 16px;
+      padding: 12px 14px;
+      max-width: 310px;
+    }
+
+    .dossier-grid {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+    }
+
+    .dossier-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .dossier-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: #ffffff;
+      text-shadow: 0 1px 4px rgba(160, 30, 55, 0.4);
+    }
+
+    .dossier-lbl {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .sparkle-star {
+      position: absolute;
+      color: #ffe680;
+      text-shadow: 0 0 10px #ffd166;
+      pointer-events: none;
+      animation: twinkleStar 2.8s ease-in-out infinite alternate;
+    }
+
+    @keyframes twinkleStar {
+      0% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+      100% { opacity: 1; transform: scale(1.2) rotate(24deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="festive-buntings">
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    <div class="bunting-flag"></div><div class="bunting-flag"></div>
+  </div>
+
+  <div class="fairy-lights">
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+    <div class="light-bulb"></div><div class="light-bulb"></div>
+  </div>
+
+  <ul class="bg-bubbles" aria-hidden="true">
+    <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+  </ul>
+
+  <div class="wrapper">
+    <span class="sparkle-star" style="top:18%; left:14%; font-size:20px;">✦</span>
+    <span class="sparkle-star" style="top:24%; right:16%; font-size:24px; animation-delay:0.8s;">✧</span>
+    <span class="sparkle-star" style="bottom:20%; left:18%; font-size:18px; animation-delay:1.4s;">✦</span>
+    <span class="sparkle-star" style="bottom:22%; right:14%; font-size:22px; animation-delay:0.5s;">✦</span>
+
+    <div class="container">
+      <div class="secret-archive-tag">NEW YEAR 2027 · 岁末专属密函</div>
+      <h1>2027 新年快乐</h1>
+
+      <form id="loginForm">
+        <input type="text" id="userName" maxlength="14" value="亲爱的你" placeholder="输入收信人姓名（将同步全站）" />
+        <input type="password" id="pwd" maxlength="4" placeholder="输入 4 位跨年口令（2027）" value="2027" />
+        <button type="submit" id="loginBtn">开启 2027 跨年之旅 ✨</button>
+      </form>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <p class="login-tip">
+        提示：四位跨年口令就是 <span id="fillPwdBtn" title="点击自动填入 2027">2027</span> 呀！
+      </p>
+
+      <div class="dossier-card">
+        <div class="dossier-grid">
+          <div class="dossier-item">
+            <span class="dossier-val" id="daysLeftVal">04 天</span>
+            <span class="dossier-lbl">距 2027 零点</span>
+          </div>
+          <div class="dossier-item">
+            <span class="dossier-val">12 幕</span>
+            <span class="dossier-lbl">切页回忆画卷</span>
+          </div>
+          <div class="dossier-item">
+            <span class="dossier-val">45 格</span>
+            <span class="dossier-lbl">可存照片相册</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var nameInput = document.getElementById('userName');
+      var pwdInput = document.getElementById('pwd');
+      var errorMsg = document.getElementById('errorMsg');
+
+      // 恢复上次填写的姓名
+      try {
+        var saved = localStorage.getItem('ny2027_name');
+        if (saved) nameInput.value = saved;
+      } catch (e) {}
+
+      // 计算距 2027 元旦天数
+      var now = new Date();
+      var target = new Date(2027, 0, 1, 0, 0, 0);
+      var diffDays = Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86400000));
+      document.getElementById('daysLeftVal').textContent = diffDays > 0 ? (diffDays + ' 天') : '已启新岁';
+
+      document.getElementById('fillPwdBtn').addEventListener('click', function () {
+        pwdInput.value = '2027';
+        errorMsg.textContent = '已帮你填好口令 2027，点击上方按钮出发吧！';
+      });
+
+      document.getElementById('loginForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var name = (nameInput.value || '').trim() || '亲爱的你';
+        var pwd = (pwdInput.value || '').trim();
+
+        if (pwd.length !== 4) {
+          errorMsg.textContent = '跨年口令是 4 位数字哦（试试输入 2027）！';
+          pwdInput.focus();
+          return;
+        }
+
+        try {
+          localStorage.setItem('ny2027_name', name);
+          sessionStorage.setItem('ny2027_name', name);
+        } catch (err) {}
+
+        // 通知顶层主框架启动黑胶唱片音乐
+        try {
+          window.parent.postMessage({ type: 'LOGIN_SUCCESS' }, '*');
+        } catch (err) {}
+
+        window.location.href = 'intro.html';
+      });
+    })();
+  </script>
+</body>
+</html>
