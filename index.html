@@ -5,7 +5,7 @@
   <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>2027 新年快乐 · 跨年祝福盛典</title>
-  <link rel="stylesheet" href="css/decorations.css" />
+  <link rel="stylesheet" href="css/decorations.css?v=3" />
   <style>
     html, body {
       margin: 0;
@@ -14,23 +14,489 @@
       height: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: linear-gradient(135deg, #e9697b 0%, #d84a62 52%, #ef836b 100%);
+      background: linear-gradient(135deg, #f07b8d 0%, #de4f68 50%, #f1876b 100%);
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
-    .iframepage {
+
+    /* 五大剧情阶段容器（零 iframe、零二次网络请求、毫秒瞬切） */
+    .stage-screen {
+      position: fixed;
+      inset: 0;
       width: 100%;
       height: 100%;
-      border: none;
+      height: 100dvh;
+      overflow: hidden;
+      display: none;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .stage-screen.active {
+      display: flex;
+      opacity: 1;
+      z-index: 10;
+    }
+    .stage-screen.block-mode.active {
       display: block;
+    }
+
+    /* ============ 阶段一：登录页 ============ */
+    #stage-login {
+      align-items: center;
+      justify-content: center;
+    }
+    .login-container {
+      width: 100%;
+      max-width: 380px;
+      padding: 20px 18px;
+      text-align: center;
+      z-index: 12;
+      position: relative;
+    }
+    .secret-archive-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.24);
+      border: 1px dashed rgba(255, 255, 255, 0.78);
+      padding: 4px 14px;
+      border-radius: 99px;
+      display: inline-block;
+      margin-bottom: 10px;
+      letter-spacing: 1.5px;
+    }
+    .login-container h1 {
+      font-size: 34px;
+      color: #ffffff;
+      margin-bottom: 22px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-shadow: 0 3px 12px rgba(130, 20, 42, 0.25);
+    }
+    .login-form-box {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .login-form-box input {
+      width: 100%;
+      max-width: 290px;
+      height: 46px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.48);
+      outline: none;
+      background: rgba(255, 255, 255, 0.36);
+      color: #ffffff;
+      font-size: 15.5px;
+      text-align: center;
+      margin-bottom: 12px;
+      padding: 0 15px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .login-form-box input::placeholder { color: rgba(255, 255, 255, 0.88); }
+    .login-form-box input:focus {
+      background: rgba(255, 255, 255, 0.86);
+      color: #4a2e35;
+      border-color: #ffffff;
+    }
+    .login-submit-btn {
+      width: 100%;
+      max-width: 290px;
+      height: 48px;
+      border-radius: 8px;
+      border: none;
+      background: #ffffff;
+      color: #d9445f;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(130, 20, 42, 0.22);
+      transition: transform 0.2s ease, opacity 0.2s ease;
+      margin-top: 4px;
+      touch-action: manipulation;
+    }
+    .login-submit-btn:active { transform: scale(0.97); }
+    .login-tip {
+      margin-top: 14px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .login-tip span {
+      color: #fff4b8;
+      font-weight: 800;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+    .error-msg {
+      min-height: 20px;
+      margin-top: 8px;
+      font-size: 13px;
+      color: #fff3b0;
+      font-weight: 600;
+    }
+    .dossier-card {
+      margin: 14px auto 0;
+      background: rgba(255, 255, 255, 0.22);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.58);
+      border-radius: 16px;
+      padding: 12px 14px;
+      max-width: 310px;
+    }
+    .dossier-grid { display: flex; justify-content: space-around; align-items: center; }
+    .dossier-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+    .dossier-val { font-size: 15px; font-weight: 800; color: #ffffff; }
+    .dossier-lbl { font-size: 11px; color: rgba(255, 255, 255, 0.9); }
+
+    .sparkle-star {
+      position: absolute;
+      color: #ffe680;
+      text-shadow: 0 0 10px #ffd166;
+      pointer-events: none;
+      animation: twinkleStar 2.8s ease-in-out infinite alternate;
+    }
+    @keyframes twinkleStar {
+      0% { opacity: 0.35; transform: scale(0.8) rotate(0deg); }
+      100% { opacity: 1; transform: scale(1.2) rotate(24deg); }
+    }
+
+    /* ============ 阶段二：粒子汇聚开场页 ============ */
+    #introCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; }
+    .intro-progress-box {
+      position: absolute;
+      top: 66%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 260px;
+      max-width: 74vw;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      z-index: 12;
+    }
+    .intro-progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.28);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+    .intro-progress-bar {
+      width: 0%;
+      height: 100%;
+      background: #ffffff;
+      border-radius: 99px;
+      box-shadow: 0 0 14px #ffffff;
+      transition: width 1.4s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+    .intro-progress-label { font-size: 13.5px; color: #ffffff; letter-spacing: 1px; }
+    .skip-intro-btn {
+      position: fixed;
+      bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+      right: 20px;
+      z-index: 60;
+      padding: 7px 16px;
+      border-radius: 99px;
+      border: 1.5px solid rgba(255, 255, 255, 0.72);
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* ============ 阶段三：红灯笼许愿仪式页 ============ */
+    #stage-ceremony {
+      align-items: center;
+      justify-content: center;
+    }
+    .ceremony-wrapper {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      width: 90vw;
+      max-width: 480px;
+      padding: 26px 22px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 18px 46px rgba(140, 26, 48, 0.24);
+    }
+    .lantern-stage {
+      position: relative;
+      width: 170px;
+      height: 186px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      margin-bottom: 10px;
+    }
+    .lantern-cord { width: 3px; height: 16px; background: #ffd166; }
+    .lantern-cap { width: 54px; height: 11px; border-radius: 4px; background: linear-gradient(90deg,#b88424,#ffe28a,#b88424); }
+    .lantern-body {
+      position: relative;
+      width: 126px;
+      height: 100px;
+      border-radius: 60px / 48px;
+      background: radial-gradient(circle at 50% 45%,#ff8266 0%,#d92c32 58%,#9e171d 100%);
+      border: 2.5px solid #ffd166;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 10px 24px rgba(176, 22, 34, 0.35);
+      transition: box-shadow 0.4s ease;
+    }
+    .lantern-stage.lit .lantern-body {
+      box-shadow: 0 0 38px rgba(255, 220, 108, 0.92), 0 0 68px rgba(255, 130, 80, 0.65);
+    }
+    .lantern-rib { position: absolute; inset: 4px 22px; border-radius: 50%; border: 1.5px solid rgba(255,218,122,0.45); pointer-events: none; }
+    .lantern-medallion {
+      position: relative; z-index: 2; width: 50px; height: 50px; border-radius: 50%;
+      background: #fff3d2; border: 2px solid #e6a832;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      color: #c62828; font-weight: 800; line-height: 1.1; font-size: 14px;
+    }
+    .lantern-tassel {
+      width: 6px; height: 32px; background: linear-gradient(180deg,#ffd166,#d92c32);
+      border-radius: 0 0 4px 4px; transform-origin: top center;
+      animation: tasselSway 2.4s ease-in-out infinite alternate;
+    }
+    @keyframes tasselSway { 0% { transform: rotate(-6deg); } 100% { transform: rotate(6deg); } }
+    .tap-hint {
+      font-size: 12.5px; color: #fff6cc; background: rgba(155,26,46,0.36);
+      padding: 4px 14px; border-radius: 99px; margin-bottom: 12px; font-weight: 600;
+    }
+    .ceremony-title { font-size: 25px; font-weight: 800; color: #ffffff; margin-bottom: 8px; }
+    .ceremony-question { font-size: 15px; color: rgba(255,255,255,0.95); line-height: 1.7; margin-bottom: 20px; }
+    .choice-row { display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap; min-height: 52px; }
+    .btn-yes {
+      padding: 12px 26px; border-radius: 99px; border: 2px solid #fff3c4;
+      background: #ffffff; color: #d93855; font-size: 15.5px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 8px 22px rgba(130,20,42,0.24); touch-action: manipulation;
+    }
+    .btn-no {
+      padding: 11px 22px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.72);
+      background: rgba(255,255,255,0.24); color: #ffffff; font-size: 14.5px; font-weight: 600;
+      cursor: not-allowed; transition: left 0.16s ease, top 0.16s ease;
+    }
+    .tease-msg { margin-top: 12px; min-height: 20px; font-size: 13px; color: #fff4b8; font-weight: 600; }
+
+    /* ============ 阶段四：12 幕垂直切页回忆画卷 ============ */
+    #stage-memories { color: #4a3830; }
+    #petalCanvas { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+    .slider-container { width: 100%; height: 100%; position: relative; overflow: hidden; z-index: 5; }
+    .slide-track {
+      width: 100%; height: 1200%; position: absolute; top: 0; left: 0;
+      transition: transform 0.8s cubic-bezier(0.65, 0, 0.35, 1);
+    }
+    .section {
+      width: 100%; height: 8.333333%; position: relative;
+      display: flex; align-items: center; justify-content: center; padding: 0 20px;
+    }
+    .top-left-tools {
+      position: fixed;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      left: 14px;
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .back-btn {
+      width: 34px; height: 34px; border-radius: 50%; border: none;
+      background: rgba(74, 34, 44, 0.56);
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
+    }
+    .back-btn svg { width: 18px; height: 18px; fill: #ffffff; }
+    .batch-photo-pill {
+      padding: 6px 12px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.9);
+      background: rgba(255,255,255,0.88); color: #c83349; font-size: 12px; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 14px rgba(165,42,64,0.22);
+    }
+    .pagination-nav {
+      position: fixed; left: 16px; top: 50%; transform: translateY(-50%);
+      display: flex; flex-direction: column; gap: 9px; z-index: 200;
+    }
+    .nav-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.88); background: transparent;
+      cursor: pointer; transition: all 0.25s ease;
+    }
+    .nav-dot.active { background: #ffffff; transform: scale(1.42); box-shadow: 0 0 10px #ffffff; }
+
+    .typewriter-card {
+      background: rgba(255,255,255,0.82); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 22px; padding: 34px 40px; width: 600px; max-width: 90vw;
+      box-shadow: 0 16px 42px rgba(175,45,70,0.3); border: 2.5px solid #ffffff; z-index: 10;
+    }
+    .typewriter-wax-seal {
+      display: inline-block; padding: 4px 14px; border-radius: 99px;
+      background: linear-gradient(135deg,#e84a5f,#f58268); color: #ffffff;
+      font-size: 13px; font-weight: 700; margin-bottom: 14px;
+    }
+    .typewriter-text { font-size: 19px; line-height: 2.1; color: #4a3530; min-height: 185px; white-space: pre-wrap; }
+    .typing-cursor { display: inline-block; width: 2px; height: 20px; background: #e84a5f; vertical-align: middle; margin-left: 4px; animation: blink 0.8s infinite; }
+    @keyframes blink { 0%,100% { opacity:1; } 50% { opacity:0; } }
+
+    .custom-wish-row { display: flex; gap: 8px; margin-top: 8px; }
+    .custom-wish-row input {
+      flex: 1; padding: 8px 12px; border-radius: 99px; border: 1.5px solid rgba(232,74,95,0.32);
+      background: #ffffff; color: #4a3530; font-size: 12.5px; outline: none; user-select: text; -webkit-user-select: text;
+    }
+    .custom-wish-row button {
+      padding: 8px 15px; border-radius: 99px; border: none;
+      background: linear-gradient(135deg,#e84a5f,#f58268); color: #ffffff; font-size: 12.5px; font-weight: 700; cursor: pointer;
+    }
+
+    .countdown-boxes { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 20px 0; flex-wrap: wrap; }
+    .cd-tile {
+      min-width: 92px; padding: 14px 10px; border-radius: 16px;
+      background: linear-gradient(145deg,#fff5f6,#ffe8d6); border: 2px solid #f7c56b;
+      box-shadow: 0 8px 20px rgba(212,68,86,0.16);
+    }
+    .cd-num { display: block; font-size: 36px; font-weight: 800; color: #d93855; line-height: 1.1; font-variant-numeric: tabular-nums; }
+    .cd-lbl { display: block; margin-top: 4px; font-size: 12px; color: #7d5852; font-weight: 600; }
+    .year-bar-box { max-width: 480px; margin: 0 auto 12px; text-align: left; }
+    .year-bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: #6b4c46; margin-bottom: 6px; font-weight: 600; }
+
+    .letter-card {
+      width: 490px; max-width: 90vw; max-height: calc(100dvh - 150px); overflow-y: auto;
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border-radius: 18px; padding: 26px 30px; box-shadow: 0 16px 44px rgba(175,45,70,0.34);
+      border: 2px solid #ffffff; position: relative; z-index: 10;
+    }
+    .washi-tape { position: absolute; width: 68px; height: 20px; background: rgba(255,240,200,0.84); box-shadow: 0 2px 5px rgba(0,0,0,0.08); }
+    .washi-tl { top:-9px; left:-16px; transform:rotate(-35deg); }
+    .washi-tr { top:-9px; right:-16px; transform:rotate(35deg); }
+    .washi-bl { bottom:-9px; left:-16px; transform:rotate(35deg); }
+    .washi-br { bottom:-9px; right:-16px; transform:rotate(-35deg); }
+    .letter-banner { font-size: 19px; font-weight: 800; color: #d93855; margin-bottom: 10px; }
+    .letter-content { font-size: 14.5px; line-height: 1.98; color: #3f302b; white-space: pre-line; font-weight: 500; }
+    .egg-link {
+      display: inline-block; margin-top: 14px; padding: 9px 22px; border-radius: 99px; border: none;
+      background: linear-gradient(135deg,#e84a5f,#f58268); color: #ffffff;
+      font-weight: 700; font-size: 14.5px; cursor: pointer; box-shadow: 0 6px 18px rgba(232,74,95,0.35);
+    }
+
+    .slide-down-btn {
+      position: fixed; bottom: calc(14px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+      background: rgba(255,255,255,0.44); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      padding: 7px 18px; border-radius: 99px; color: #ffffff; font-size: 13.5px; font-weight: 700;
+      cursor: pointer; z-index: 950; border: 1.5px solid rgba(255,255,255,0.84);
+      box-shadow: 0 4px 16px rgba(175,45,70,0.32); animation: bounceDown 1.8s infinite ease-in-out;
+      white-space: nowrap; touch-action: manipulation;
+    }
+    @keyframes bounceDown { 0%,100% { transform:translate(-50%,0); } 50% { transform:translate(-50%,5px); } }
+
+    /* ============ 阶段五：宇宙烟花彩蛋页 ============ */
+    #stage-finale { background: #04050b; }
+    #finaleCanvas { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; cursor: crosshair; }
+    .glowing-title {
+      position: fixed; top: 11%; left: 50%; transform: translateX(-50%);
+      color: #ffffff; font-size: clamp(22px, 4.4vw, 46px); font-weight: 800; letter-spacing: 2.5px;
+      white-space: nowrap; z-index: 10; pointer-events: none;
+      text-shadow: 0 0 12px rgba(255,255,255,0.9), 0 0 26px #ff4d79, 0 0 54px #ff2e63;
+    }
+    .drag-hint {
+      position: fixed; top: 19%; left: 50%; transform: translateX(-50%);
+      font-size: 12px; color: rgba(255,240,210,0.76); z-index: 10; pointer-events: none; white-space: nowrap;
+    }
+    .blessing-box {
+      position: fixed; bottom: calc(82px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+      z-index: 20; pointer-events: none; width: 90vw; max-width: 560px; text-align: center;
+    }
+    .blessing-card {
+      background: rgba(255,255,255,0.12); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255,255,255,0.38); padding: 14px 22px; border-radius: 20px;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .blessing-card.switching { opacity: 0; transform: translateY(8px) scale(0.96); }
+    .blessing-title { font-size: clamp(17px, 3vw, 24px); font-weight: 800; color: #ffffff; margin-bottom: 5px; }
+    .blessing-sub { font-size: 13.5px; color: #ffe89e; }
+    .finale-controls {
+      position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%);
+      z-index: 40; display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; width: 94vw;
+    }
+    .cosmic-btn {
+      padding: 8px 15px; border-radius: 99px; border: 1.5px solid rgba(255,224,150,0.72);
+      background: rgba(255,255,255,0.14); color: #fff6d6; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .cosmic-btn:hover { background: #e84a5f; border-color: #ffffff; color: #ffffff; }
+
+    /* 灯箱与轻提示 */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 10050; background: rgba(15,10,12,0.9);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 22px;
+    }
+    .lightbox[hidden] { display: none; }
+    .lightbox img { max-width: 90vw; max-height: 74vh; border-radius: 12px; border: 3px solid #ffffff; }
+    .lightbox-cap { color: #fff5e6; margin-top: 12px; font-size: 14px; font-weight: 600; }
+    .lightbox-close { position: absolute; top: 18px; right: 22px; border: none; background: transparent; color: #ffffff; font-size: 32px; cursor: pointer; }
+    .lightbox-actions { display: flex; gap: 10px; margin-top: 14px; }
+    .lightbox-btn {
+      padding: 7px 16px; border-radius: 99px; border: 1.5px solid rgba(255,255,255,0.72);
+      background: rgba(255,255,255,0.16); color: #ffffff; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .lightbox-btn.primary { background: #e84a5f; border-color: #ffe299; }
+
+    .toast-bar { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 10060; pointer-events: none; }
+    .toast-pill { padding: 8px 18px; border-radius: 99px; background: rgba(48,22,30,0.9); color: #fff6d6; font-size: 13px; font-weight: 600; white-space: nowrap; }
+
+    @media screen and (max-width: 768px) {
+      .top-left-tools { top: calc(10px + env(safe-area-inset-top, 0px)); left: 8px; gap: 5px; }
+      .back-btn { width: 30px; height: 30px; }
+      .batch-photo-pill { padding: 5px 9px; font-size: 11px; }
+      .hide-xs { display: none; }
+      .pagination-nav { left: 5px; gap: 6px; }
+      .nav-dot { width: 6px; height: 6px; }
+      .section { padding: 0 8px 0 14px; }
+      .typewriter-card { padding: 22px 18px; margin-top: 16px; }
+      .typewriter-text { font-size: 16.5px; line-height: 1.9; }
+      .letter-card { padding: 20px 16px; margin-top: 16px; }
+      .letter-content { font-size: 13.5px; line-height: 1.82; }
+      .cd-tile { min-width: 68px; padding: 10px 6px; }
+      .cd-num { font-size: 26px; }
     }
   </style>
 </head>
 <body>
-  <!-- 支持在 audio/bgm.mp3 放入自定义歌曲，也支持在右上角黑胶唱片直接导入本地 MP3，未导入时自动演奏内置暖冬跨年钢琴曲 -->
   <audio id="bgm" loop preload="auto" playsinline webkit-playsinline></audio>
   <input type="file" id="bgmFileInput" accept="audio/*" hidden />
+  <input type="file" id="singlePhotoInput" accept="image/*" hidden />
+  <input type="file" id="batchPhotoInput" accept="image/*" multiple hidden />
 
-  <!-- 常驻顶层的精致旋转黑胶唱片音乐盒（跨 5 大阶段无缝连播） -->
+  <!-- 全局彩旗、灯串与漂浮方块（彩蛋页时自动隐藏） -->
+  <div id="globalDecor">
+    <div class="festive-buntings">
+      <div class="bunting-flag"></div><div class="bunting-flag"></div>
+      <div class="bunting-flag"></div><div class="bunting-flag"></div>
+      <div class="bunting-flag"></div><div class="bunting-flag"></div>
+      <div class="bunting-flag"></div><div class="bunting-flag"></div>
+      <div class="bunting-flag"></div><div class="bunting-flag"></div>
+    </div>
+    <div class="fairy-lights">
+      <div class="light-bulb"></div><div class="light-bulb"></div>
+      <div class="light-bulb"></div><div class="light-bulb"></div>
+      <div class="light-bulb"></div><div class="light-bulb"></div>
+      <div class="light-bulb"></div><div class="light-bulb"></div>
+    </div>
+    <ul class="bg-bubbles" aria-hidden="true">
+      <li></li><li></li><li></li><li></li><li></li><li></li><li></li><li></li>
+    </ul>
+  </div>
+
+  <!-- 常驻右上角旋转黑胶唱片音乐盒（同窗运行，微信/iOS 零延迟解锁） -->
   <div class="vinyl-player-widget" id="vinylWidget" title="点击播放 / 暂停音乐">
     <div class="vinyl-turntable" id="turntableBtn">
       <div class="vinyl-disc" id="vinylDisc">
@@ -45,20 +511,17 @@
           <div class="vinyl-center-hole"></div>
         </div>
       </div>
-
       <div class="vinyl-floating-notes">
         <span class="v-note v-note-1">♪</span>
         <span class="v-note v-note-2">♫</span>
         <span class="v-note v-note-3">♩</span>
       </div>
-
       <div class="vinyl-arm" id="vinylArm">
         <div class="vinyl-arm-base"></div>
         <div class="vinyl-arm-rod"></div>
         <div class="vinyl-arm-head"></div>
       </div>
     </div>
-
     <div class="vinyl-info">
       <div class="song-header-row">
         <div class="song-title-group">
@@ -70,15 +533,11 @@
             <span class="eq-bar bar-4"></span>
           </div>
         </div>
-        <span class="song-time" id="songTime">00:00 / 02:30</span>
+        <span class="song-time" id="songTime">00:00 / 循环</span>
       </div>
-
-      <div class="song-progress-track" id="songProgressTrack" title="点击调节进度">
-        <div class="song-progress-fill" id="songProgressFill">
-          <div class="song-progress-head"></div>
-        </div>
+      <div class="song-progress-track" id="songProgressTrack">
+        <div class="song-progress-fill" id="songProgressFill"><div class="song-progress-head"></div></div>
       </div>
-
       <div class="vinyl-controls-mini">
         <button type="button" class="vinyl-mini-btn" id="btnSwitchTrack">切换内置曲</button>
         <button type="button" class="vinyl-mini-btn" id="btnImportBgm">导入本地 MP3</button>
@@ -86,22 +545,499 @@
     </div>
   </div>
 
-  <!-- 五阶段剧情舞台 iframe -->
-  <iframe
-    src="./html/login.html"
-    id="iframepage"
-    class="iframepage"
-    frameborder="0"
-    allow="autoplay; fullscreen"
-  ></iframe>
+  <!-- ==================== 阶段一：跨年密函登录页 ==================== -->
+  <section class="stage-screen active" id="stage-login">
+    <span class="sparkle-star" style="top:18%; left:14%; font-size:20px;">✦</span>
+    <span class="sparkle-star" style="top:24%; right:16%; font-size:24px; animation-delay:0.8s;">✧</span>
+    <span class="sparkle-star" style="bottom:20%; left:18%; font-size:18px; animation-delay:1.4s;">✦</span>
+    <span class="sparkle-star" style="bottom:22%; right:14%; font-size:22px; animation-delay:0.5s;">✦</span>
 
-  <script src="js/story-store.js"></script>
+    <div class="login-container">
+      <div class="secret-archive-tag">NEW YEAR 2027 · 岁末专属密函</div>
+      <h1>2027 新年快乐</h1>
+
+      <div class="login-form-box">
+        <input type="text" id="userName" maxlength="14" value="亲爱的你" placeholder="输入收信人姓名（将同步全站）" autocomplete="off" />
+        <input type="password" id="pwd" maxlength="4" value="2027" placeholder="输入 4 位跨年口令（2027）" inputmode="numeric" autocomplete="off" />
+        <button type="button" class="login-submit-btn" id="loginBtn">开启 2027 跨年之旅 ✨</button>
+      </div>
+
+      <div class="error-msg" id="errorMsg"></div>
+
+      <p class="login-tip">
+        提示：四位跨年口令就是 <span id="fillPwdBtn">2027</span> 呀！
+      </p>
+
+      <div class="dossier-card">
+        <div class="dossier-grid">
+          <div class="dossier-item">
+            <span class="dossier-val" id="daysLeftVal">04 天</span>
+            <span class="dossier-lbl">距 2027 零点</span>
+          </div>
+          <div class="dossier-item">
+            <span class="dossier-val">12 幕</span>
+            <span class="dossier-lbl">切页回忆画卷</span>
+          </div>
+          <div class="dossier-item">
+            <span class="dossier-val">45 格</span>
+            <span class="dossier-lbl">可存照片相册</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== 阶段二：星光点阵汇聚开场页 ==================== -->
+  <section class="stage-screen block-mode" id="stage-intro">
+    <div class="top-left-tools">
+      <button type="button" class="back-btn" onclick="switchStage('login')" title="返回登录页">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+      </button>
+    </div>
+    <canvas id="introCanvas"></canvas>
+    <div class="intro-progress-box" id="introProgressBox">
+      <div class="intro-progress-track"><div class="intro-progress-bar" id="introProgressBar"></div></div>
+      <div class="intro-progress-label">正在为你开启 2027 跨年仪式...</div>
+    </div>
+    <button type="button" class="skip-intro-btn" id="btnSkipIntro">跳过开场 ➔</button>
+  </section>
+
+  <!-- ==================== 阶段三：红灯笼许愿仪式页 ==================== -->
+  <section class="stage-screen" id="stage-ceremony">
+    <div class="top-left-tools">
+      <button type="button" class="back-btn" onclick="switchStage('login')" title="返回登录页">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+      </button>
+    </div>
+
+    <div class="ceremony-wrapper">
+      <div class="lantern-stage" id="ceremonyLantern">
+        <div class="lantern-cord"></div>
+        <div class="lantern-cap"></div>
+        <div class="lantern-body">
+          <div class="lantern-rib"></div>
+          <div class="lantern-medallion"><span>2027</span><span style="font-size:12px;">大吉</span></div>
+        </div>
+        <div class="lantern-cap" style="width:44px; height:8px;"></div>
+        <div class="lantern-tassel"></div>
+      </div>
+
+      <div class="tap-hint" id="tapHint">✨ 点击上方红灯笼，点亮 2027 新年好运 ✨</div>
+      <h2 class="ceremony-title" id="ceremonyTitle">2027 新年快乐</h2>
+      <p class="ceremony-question" id="ceremonyQuestion">
+        2026 的温暖记忆都已装订成册，<br />准备好一起拆开 12 幕专属跨年回忆画卷了吗？
+      </p>
+
+      <div class="choice-row">
+        <button type="button" class="btn-yes" id="btnYes">必须一起跨年！✨</button>
+        <button type="button" class="btn-no" id="btnNo">还没准备好</button>
+      </div>
+      <div class="tease-msg" id="teaseMsg"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 阶段四：12 幕垂直切页回忆画卷 ==================== -->
+  <section class="stage-screen block-mode" id="stage-memories">
+    <canvas id="petalCanvas"></canvas>
+
+    <div class="top-left-tools">
+      <button type="button" class="back-btn" onclick="switchStage('ceremony')" title="返回点灯仪式">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+      </button>
+      <button type="button" class="batch-photo-pill" id="btnBatchPhotos">
+        📷 <span class="hide-xs">批量</span>存照片 (<span id="photoFilledNum">0</span>/45)
+      </button>
+    </div>
+
+    <div class="pagination-nav" id="paginationNav">
+      <div class="nav-dot active" data-index="0" title="第1幕：见字如面"></div>
+      <div class="nav-dot" data-index="1" title="第2幕：春风初醒九宫格"></div>
+      <div class="nav-dot" data-index="2" title="第3幕：人间烟火九宫格"></div>
+      <div class="nav-dot" data-index="3" title="第4幕：山川湖海九宫格"></div>
+      <div class="nav-dot" data-index="4" title="第5幕：温暖日常九宫格"></div>
+      <div class="nav-dot" data-index="5" title="第6幕：年度默契大数据"></div>
+      <div class="nav-dot" data-index="6" title="第7幕：2027 翻牌特权墙"></div>
+      <div class="nav-dot" data-index="7" title="第8幕：未来心愿胶囊"></div>
+      <div class="nav-dot" data-index="8" title="第9幕：年度红毯颁奖礼"></div>
+      <div class="nav-dot" data-index="9" title="第10幕：2027 实时倒计时"></div>
+      <div class="nav-dot" data-index="10" title="第11幕：经典祝愿九宫格"></div>
+      <div class="nav-dot" data-index="11" title="第12幕：绝密跨年长信"></div>
+    </div>
+
+    <!-- 左侧互动边栏 -->
+    <div class="game-sidebar left-game" id="leftGameWidget">
+      <div class="sidebar-pane" id="lanternGamePane">
+        <div class="game-card-header">
+          <span class="game-badge">🏮 戳灯笼 · 2027 集福 🏮</span>
+          <div class="game-sub">点击升起小红灯收集福气</div>
+          <button type="button" class="mobile-close-game" id="closeLeftGame">✕</button>
+        </div>
+        <div class="game-stats-row">
+          <span>⭐ 福气: <b id="lanternScore">0</b></span>
+          <span>🔥 连击: <b id="lanternCombo">0</b></span>
+        </div>
+        <div class="balloon-game-stage" id="miniLanternStage"></div>
+        <div class="game-card-footer">
+          <button type="button" class="game-action-btn" id="btnBurstAll">✨ 一键全点亮</button>
+          <button type="button" class="game-reset-btn" id="btnResetLantern">🔄 清空重玩</button>
+        </div>
+      </div>
+
+      <div class="sidebar-pane" id="slideFinalPane" style="display:none;">
+        <div class="game-card-header">
+          <span class="game-badge">🏆 跨年回忆大满贯 🏆</span>
+          <div class="game-sub">12 幕画卷圆满通关</div>
+          <button type="button" class="mobile-close-game" onclick="document.getElementById('leftGameWidget').classList.remove('mobile-open')">✕</button>
+        </div>
+        <div style="text-align:center; padding:12px 4px;">
+          <div style="font-size:38px; margin-bottom:6px;">👑</div>
+          <div style="font-size:15px; font-weight:800; color:#d92d4b;">【2027 专属纪念勋章】</div>
+          <div style="font-size:11.5px; color:#66504a; margin-top:8px; line-height:1.6;">
+            恭喜 <span class="js-name">亲爱的你</span>！<br />十二幕跨年画卷全部阅览完毕，2027 万事大吉！
+          </div>
+        </div>
+        <div class="game-card-footer">
+          <button type="button" class="game-action-btn" onclick="goToSlide(0)">✨ 重温第 1 幕</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 右侧互动边栏 -->
+    <div class="game-sidebar right-game" id="rightGameWidget">
+      <div class="sidebar-pane" id="gachaGamePane">
+        <div class="game-card-header">
+          <span class="game-badge">🎰 2027 新年幸运扭蛋 🎰</span>
+          <div class="game-sub">转动旋钮抽取专属神仙签</div>
+          <button type="button" class="mobile-close-game" id="closeRightGame">✕</button>
+        </div>
+        <div class="gacha-machine-body">
+          <div class="gacha-dome" id="gachaDome">
+            <div class="gacha-ball g-ball-1" style="background:radial-gradient(circle at 35% 35%,#ff758c,#e84a5f);"></div>
+            <div class="gacha-ball g-ball-2" style="background:radial-gradient(circle at 35% 35%,#ffd166,#f59e0b);"></div>
+            <div class="gacha-ball g-ball-3" style="background:radial-gradient(circle at 35% 35%,#34d399,#059669);"></div>
+            <div class="gacha-ball g-ball-4" style="background:radial-gradient(circle at 35% 35%,#c084fc,#7c3aed);"></div>
+            <div class="gacha-ball g-ball-5" style="background:radial-gradient(circle at 35% 35%,#fb923c,#ea580c);"></div>
+          </div>
+          <div class="gacha-crank-section">
+            <div class="gacha-turn-wheel" id="gachaKnob">🌀</div>
+            <div class="capsule-exit-slot" id="capsuleSlot">✨</div>
+          </div>
+        </div>
+        <div class="gacha-result-card">
+          <div class="fortune-tag" id="fortuneTag">👑 2027 专属盲盒</div>
+          <div class="fortune-content" id="fortuneContent">点击抽取 <span class="js-name">亲爱的你</span> 的 2027 新年运势签！</div>
+        </div>
+        <div class="game-card-footer">
+          <button type="button" class="game-action-btn" id="btnPullGacha">🎁 点击抽新年扭蛋</button>
+          <span class="collection-stat" id="collectionCount">收集进度: 0 / 8 📜</span>
+        </div>
+      </div>
+
+      <div class="sidebar-pane" id="slideGiftPane" style="display:none;">
+        <div class="game-card-header">
+          <span class="game-badge">🎁 2027 岁末终极礼 🎁</span>
+          <div class="game-sub">宇宙烟花彩蛋已就绪</div>
+          <button type="button" class="mobile-close-game" onclick="document.getElementById('rightGameWidget').classList.remove('mobile-open')">✕</button>
+        </div>
+        <div style="text-align:center; padding:14px 4px;">
+          <div style="font-size:38px; margin-bottom:6px;">🎆</div>
+          <div style="font-size:14.5px; font-weight:800; color:#b45309;">【2027 共赴山海约定】</div>
+          <div style="font-size:12px; color:#78350f; margin-top:6px; line-height:1.55;">
+            下一页藏着为你定制的深空 3D 粒子字与满天烟花！
+          </div>
+        </div>
+        <div class="game-card-footer">
+          <button type="button" class="game-action-btn" onclick="switchStage('finale')">✨ 开启终极烟花彩蛋</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="mobile-game-trigger left" id="mobileLeftBtn">🏮 戳灯笼</div>
+    <div class="mobile-game-trigger right" id="mobileRightBtn">🎰 新年扭蛋</div>
+
+    <div class="slider-container">
+      <div class="slide-track" id="slideTrack">
+        <!-- 第 1 幕 -->
+        <div class="section">
+          <div class="typewriter-card">
+            <div class="typewriter-wax-seal">💌 <span class="js-name">亲爱的你</span> 亲启 · 2027 跨年密函</div>
+            <div class="typewriter-text"><span id="typedContent"></span><span class="typing-cursor"></span></div>
+          </div>
+        </div>
+        <!-- 第 2 幕 -->
+        <div class="section">
+          <div class="grand-frame">
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div><div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
+            <div class="inner-lace-border">
+              <div class="frame-header">
+                <span class="frame-title-badge">🌸 春风初醒 · 青春与成长九宫格 🌸</span>
+                <div class="frame-desc">“点击或拖入照片即可永久珍藏，记下 2026 闪闪发光的瞬间”</div>
+              </div>
+              <div class="nine-grid" data-grid-group="spring"></div>
+              <div class="slide-memo-quote">“走廊尽头的晚风、埋头奋斗的日子，和那个笑起来比阳光还耀眼的你。”</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 3 幕 -->
+        <div class="section">
+          <div class="grand-frame">
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div><div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
+            <div class="inner-lace-border">
+              <div class="frame-header">
+                <span class="frame-title-badge">🍓 人间烟火 · 寻味美食九宫格 🍓</span>
+                <div class="frame-desc">“2027 也要吃特别多的好吃的，咋吃都不胖，日子滚烫甜美！”</div>
+              </div>
+              <div class="nine-grid" data-grid-group="food"></div>
+              <div class="slide-memo-quote">“一餐一饭皆是温热，与你举杯分享的每一口美味，都冒着幸福的泡泡。”</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 4 幕 -->
+        <div class="section">
+          <div class="grand-frame">
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div><div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
+            <div class="inner-lace-border">
+              <div class="frame-header">
+                <span class="frame-title-badge">🌊 山川湖海 · 浪漫漫游九宫格 🌊</span>
+                <div class="frame-desc">“去全世界好玩的地方，看海浪日落，看星河璀璨！”</div>
+              </div>
+              <div class="nine-grid" data-grid-group="travel"></div>
+              <div class="slide-memo-quote">“跨过山海、踏遍星光，最好玩的风景永远是身旁有你并肩同行。”</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 5 幕 -->
+        <div class="section">
+          <div class="grand-frame">
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div><div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
+            <div class="inner-lace-border">
+              <div class="frame-header">
+                <span class="frame-title-badge">💖 温暖日常 · 闪亮岁华九宫格 💖</span>
+                <div class="frame-desc">“平凡的日子里，藏着所有被爱与温柔奔赴的证据”</div>
+              </div>
+              <div class="nine-grid" data-grid-group="daily"></div>
+              <div class="slide-memo-quote">“不用做完美的大人，2027 依然拥有做个小孩、自在开心的特权。”</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 6 幕 -->
+        <div class="section">
+          <div class="bigdata-card">
+            <span class="frame-title-badge">📊 2026 年度记忆 · 神仙默契大数据 📊</span>
+            <div style="font-size:12px; color:#5c4640; margin:4px 0 8px;">经岁末最高情谊数据中心测算，<span class="js-name">亲爱的你</span> 的 2026 年度战绩已突破极限：</div>
+            <div class="bigdata-grid">
+              <div class="bigdata-item">
+                <div class="bigdata-top-row"><span class="bigdata-label">💖 宇宙唯一同频指数</span><span class="bigdata-num">99.999%</span></div>
+                <div class="bigdata-bar-wrap"><div class="bigdata-bar-fill" style="width:99.9%;"></div></div>
+                <div class="bigdata-desc">无论相隔多远，一个眼神或半句消息，就能秒懂彼此全部脑回路！</div>
+              </div>
+              <div class="bigdata-item">
+                <div class="bigdata-top-row"><span class="bigdata-label">🍜 2026 干饭甜美能量</span><span class="bigdata-num">∞ 吨 幸福</span></div>
+                <div class="bigdata-bar-wrap"><div class="bigdata-bar-fill" style="width:100%;"></div></div>
+                <div class="bigdata-desc">火锅、奶茶、烤肉、甜点全通关！2027 狂吃不胖特权终身续费！</div>
+              </div>
+              <div class="bigdata-item">
+                <div class="bigdata-top-row"><span class="bigdata-label">🎙️ 深夜吐槽与陪伴</span><span class="bigdata-num">999+ 小时</span></div>
+                <div class="bigdata-bar-wrap"><div class="bigdata-bar-fill" style="width:96%;"></div></div>
+                <div class="bigdata-desc">上怼烂人烂事，下聊星辰大海！2027 继续专业陪聊、撑腰到底！</div>
+              </div>
+              <div class="bigdata-item">
+                <div class="bigdata-top-row"><span class="bigdata-label">🛡️ 2027 嘴硬免责权</span><span class="bigdata-num">终身 VIP</span></div>
+                <div class="bigdata-bar-wrap"><div class="bigdata-bar-fill" style="width:100%;"></div></div>
+                <div class="bigdata-desc">新的一年不用勉强自己当完美大人，随时做个古灵精怪的小孩！</div>
+              </div>
+            </div>
+            <div class="bigdata-stamp-row"><span class="bigdata-seal">💮 2027 跨年情谊委员会 · 终身有效认证 💮</span></div>
+          </div>
+        </div>
+        <!-- 第 7 幕 -->
+        <div class="section">
+          <div class="privilege-wall-card">
+            <span class="frame-title-badge">🔮 2027 专属神仙特权 · 3D 翻牌墙 🔮</span>
+            <div style="font-size:12px; color:#5c4640; margin:4px 0 8px;">轻触翻转金色特权卡，解锁 <span class="js-name">亲爱的你</span> 2027 独家好运条款：</div>
+            <div class="privilege-grid">
+              <div class="flip-card-box" onclick="flipPrivilegeCard(this)">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front"><span class="flip-card-badge">👑 特权 No.1</span><div class="flip-card-title">【2027 暴富即兑券】</div><div class="flip-card-prompt">✨ 点击翻牌解锁 ➔</div></div>
+                  <div class="flip-card-back"><div class="flip-card-back-title">💰 苟富贵勿相忘</div><div class="flip-card-back-desc">2027 财源滚滚、一路开挂！升职加薪发大财，顺便请喝奶茶！✨</div></div>
+                </div>
+              </div>
+              <div class="flip-card-box" onclick="flipPrivilegeCard(this)">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front"><span class="flip-card-badge">👑 特权 No.2</span><div class="flip-card-title">【烦恼清零豁免牌】</div><div class="flip-card-prompt">✨ 点击翻牌解锁 ➔</div></div>
+                  <div class="flip-card-back"><div class="flip-card-back-title">🧸 远离内耗终身卡</div><div class="flip-card-back-desc">2026 的焦虑失眠统统退散！谁敢惹你不开心，随时找我吐槽！👊</div></div>
+                </div>
+              </div>
+              <div class="flip-card-box" onclick="flipPrivilegeCard(this)">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front"><span class="flip-card-badge">👑 特权 No.3</span><div class="flip-card-title">【说走就走召集令】</div><div class="flip-card-prompt">✨ 点击翻牌解锁 ➔</div></div>
+                  <div class="flip-card-back"><div class="flip-card-back-title">🌊 山海漫游通行证</div><div class="flip-card-back-desc">2027 想看海、看雪、看演唱会？随时发消息摇人，随时待命！🎒</div></div>
+                </div>
+              </div>
+              <div class="flip-card-box" onclick="flipPrivilegeCard(this)">
+                <div class="flip-card-inner">
+                  <div class="flip-card-front"><span class="flip-card-badge">👑 特权 No.4</span><div class="flip-card-title">【万事顺遂引力波】</div><div class="flip-card-prompt">✨ 点击翻牌解锁 ➔</div></div>
+                  <div class="flip-card-back"><div class="flip-card-back-title">💖 宇宙级跨年大愿</div><div class="flip-card-back-desc">祝你平安健康发自内心快乐！2027 岁岁常欢愉，万事皆胜意！🎉</div></div>
+                </div>
+              </div>
+            </div>
+            <div class="privilege-stat-bar"><span>📜 2027 特权卡解锁进度</span><span id="privilegeCounterText">已解锁: 0 / 4 张 🌟</span></div>
+          </div>
+        </div>
+        <!-- 第 8 幕 -->
+        <div class="section">
+          <div class="capsule-card">
+            <span class="frame-title-badge">💫 星河漫游 · 2027 未来心愿胶囊 💫</span>
+            <div class="wishing-bottle-visual">🍾✨</div>
+            <div class="wishing-tags-grid" id="wishTagsGrid">
+              <div class="wish-tag-card active" onclick="this.classList.toggle('active')"><div class="wish-tag-title">💰【暴富自由】</div><div class="wish-tag-desc">2027 存款余额惊喜翻倍，买喜欢的东西不眨眼！</div></div>
+              <div class="wish-tag-card active" onclick="this.classList.toggle('active')"><div class="wish-tag-title">✈️【奔赴山海】</div><div class="wish-tag-desc">打卡收藏夹里的神仙海岛、雪山与落日！</div></div>
+              <div class="wish-tag-card active" onclick="this.classList.toggle('active')"><div class="wish-tag-title">🍰【狂吃不胖】</div><div class="wish-tag-desc">尝遍火锅奶茶甜品烧烤，依然神采奕奕！</div></div>
+              <div class="wish-tag-card active" onclick="this.classList.toggle('active')"><div class="wish-tag-title">💖【平安被爱】</div><div class="wish-tag-desc">家人健康平安，远离内耗，被世界温柔以待！</div></div>
+            </div>
+            <form class="custom-wish-row" id="capsuleForm">
+              <input type="text" id="capsuleInput" maxlength="38" placeholder="再封存一条你的 2027 新年愿望…" />
+              <button type="submit">封存心愿 ✨</button>
+            </form>
+          </div>
+        </div>
+        <!-- 第 9 幕 -->
+        <div class="section">
+          <div class="awards-card">
+            <span class="frame-title-badge">🏆 2026→2027 神仙情谊 · 红毯颁奖礼 🏆</span>
+            <div style="font-size:13px; color:#5c4640; margin:6px 0 8px;">特授予 <span class="js-name">亲爱的你</span> 以下年度至高荣誉：</div>
+            <div class="awards-grid">
+              <div class="award-item"><div class="award-name">🥇【年度嘴硬心软特等奖】</div><div class="award-citation">“嘴上说着嫌弃，暗地里永远最护短最讲义气！”</div></div>
+              <div class="award-item"><div class="award-name">🥈【深夜情绪价值战神奖】</div><div class="award-citation">“无论多晚多累，一句消息就能把坏心情清零！”</div></div>
+              <div class="award-item"><div class="award-name">🥉【狂吃不胖拉仇恨金牌】</div><div class="award-citation">“美食大餐顿顿不落，气质笑容依然全宇宙第一！”</div></div>
+              <div class="award-item"><div class="award-name">🎖️【2027 终身神仙搭子勋章】</div><div class="award-citation">“跨年协议自动续期一万年，山高水长绝不走散！”</div></div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 10 幕 -->
+        <div class="section">
+          <div class="countdown-slide-card">
+            <span class="frame-title-badge">⏳ 岁序更新 · 2027 实时跨年倒计时 ⏳</span>
+            <div style="font-size:13.5px; color:#5c4640; margin-top:6px;" id="cdSlideTitle">距离 2027 年元旦零点还有</div>
+            <div class="countdown-boxes">
+              <div class="cd-tile"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">天 DAYS</span></div>
+              <div class="cd-tile"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">时 HOURS</span></div>
+              <div class="cd-tile"><span class="cd-num" id="cdMinutes">00</span><span class="cd-lbl">分 MINS</span></div>
+              <div class="cd-tile"><span class="cd-num" id="cdSeconds">00</span><span class="cd-lbl">秒 SECS</span></div>
+            </div>
+            <div class="year-bar-box">
+              <div class="year-bar-meta"><span>2026 年度流逝进度</span><span id="yearPctText">98.75%</span></div>
+              <div class="bigdata-bar-wrap"><div class="bigdata-bar-fill" id="yearBarFill" style="width:98.75%;"></div></div>
+            </div>
+            <div class="slide-memo-quote">“当零点钟声敲响，愿所有遗憾留在 2026，所有光芒奔向 2027。”</div>
+          </div>
+        </div>
+        <!-- 第 11 幕 -->
+        <div class="section">
+          <div class="grand-frame">
+            <div class="corner-ornament tl"></div><div class="corner-ornament tr"></div><div class="corner-ornament bl"></div><div class="corner-ornament br"></div>
+            <div class="inner-lace-border">
+              <div class="frame-header">
+                <span class="frame-title-badge">✨ 经典祝愿 · 岁岁常乐九宫格 ✨</span>
+                <div class="frame-desc">“祝你百事可乐，万事芬达，愿 2027 每一天都奔走在热爱里！”</div>
+              </div>
+              <div class="nine-grid" data-grid-group="bless"></div>
+              <div class="slide-memo-quote">“愿你贪吃不胖，愿你深情不负，愿你所求皆如愿，所行化坦途。”</div>
+            </div>
+          </div>
+        </div>
+        <!-- 第 12 幕 -->
+        <div class="section">
+          <div class="letter-card">
+            <div class="washi-tape washi-tl"></div><div class="washi-tape washi-tr"></div>
+            <div class="washi-tape washi-bl"></div><div class="washi-tape washi-br"></div>
+            <div class="letter-banner">Happy New Year 2027 ✉️</div>
+            <div class="letter-content">致我最珍视的 <span class="js-name">亲爱的你</span>：
+
+恭喜我们，又一起热热闹闹地走完了一整年，正式迈向崭新的 2027！
+新的一年，祝你暴富，祝你学业与事业一路开挂，远离一切焦虑与烂人烂事；
+祝你吃尽人间美食依然狂吃不胖，去见所有想见的山海与晚霞！
+但最最重要的，是祝你和家人永远平安、健康、发自内心地开心。
+无论岁月怎么流转，愿你眼里永远有星光，心里永远有热望，继续做那个闪闪发光的自己。
+
+二〇二七 · 岁岁常欢愉，万事皆胜意。</div>
+            <button type="button" class="egg-link" onclick="switchStage('finale')">点击开启 2027 宇宙烟花彩蛋 ✨</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="slide-down-btn" id="slideDownBtn" onclick="nextSlide()">⬇️ 点击翻页看第 2 幕 (1/12)</div>
+  </section>
+
+  <!-- ==================== 阶段五：宇宙 3D 粒子烟花终极彩蛋页 ==================== -->
+  <section class="stage-screen block-mode" id="stage-finale">
+    <div class="top-left-tools">
+      <button type="button" class="back-btn" onclick="switchStage('memories')" title="返回十二幕回忆画卷">
+        <svg viewBox="0 0 24 24"><path d="M15.41 7.41L14 6l-6 6 6 6 1.41-1.41L10.83 12z" /></svg>
+      </button>
+    </div>
+    <div class="glowing-title" id="glowTitle">亲爱的你 · 2027 新年快乐!</div>
+    <div class="drag-hint">拖拽屏幕可 3D 旋转星空粒子字 · 轻点任意处绽放满天大烟花 ✨</div>
+    <canvas id="finaleCanvas"></canvas>
+    <div class="blessing-box">
+      <div class="blessing-card" id="blessingCard">
+        <div class="blessing-title" id="bTitle">2027 岁岁常欢愉，万事皆胜意！</div>
+        <div class="blessing-sub" id="bSub">告别 2026 的一切疲惫，奔赴满天星河与热爱</div>
+      </div>
+    </div>
+    <div class="finale-controls">
+      <button type="button" class="cosmic-btn" id="btnSalvo">🎆 齐放十响烟花</button>
+      <button type="button" class="cosmic-btn" id="btnNextWord">✨ 切换 3D 星空字</button>
+      <button type="button" class="cosmic-btn" onclick="switchStage('memories')">📖 回顾十二幕</button>
+    </div>
+  </section>
+
+  <!-- 大图预览灯箱（手机端可直接换图/清空） -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button type="button" class="lightbox-close" id="closeLightbox">×</button>
+    <img id="lightboxImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="大图预览" />
+    <div class="lightbox-cap" id="lightboxCap"></div>
+    <div class="lightbox-actions">
+      <button type="button" class="lightbox-btn primary" id="lbReplaceBtn">更换这张照片</button>
+      <button type="button" class="lightbox-btn" id="lbDeleteBtn">清空此格</button>
+    </div>
+  </div>
+
+  <div class="toast-bar" id="toastBar"></div>
+
+  <script src="js/story-store.js?v=3"></script>
   <script>
     (function () {
       'use strict';
 
+      var recipient = '亲爱的你';
+      try {
+        var savedName = localStorage.getItem('ny2027_name');
+        if (savedName) recipient = savedName;
+      } catch (e) {}
+
+      function applyRecipientName(name) {
+        recipient = (name || '').trim() || '亲爱的你';
+        try { localStorage.setItem('ny2027_name', recipient); } catch (e) {}
+        document.querySelectorAll('.js-name').forEach(function (el) { el.textContent = recipient; });
+        var cTitle = document.getElementById('ceremonyTitle');
+        var cQ = document.getElementById('ceremonyQuestion');
+        if (cTitle) cTitle.textContent = recipient + ' · 2027 新年快乐';
+        if (cQ) cQ.innerHTML = recipient + '，2026 的温暖记忆都已装订成册，<br />准备好一起拆开 12 幕专属跨年回忆画卷了吗？';
+        var gTitle = document.getElementById('glowTitle');
+        if (gTitle) gTitle.textContent = recipient + ' · 2027 新年快乐!';
+      }
+
+      function showToast(msg) {
+        var bar = document.getElementById('toastBar');
+        bar.innerHTML = '<div class="toast-pill">' + msg + '</div>';
+        clearTimeout(bar._t);
+        bar._t = setTimeout(function () { bar.innerHTML = ''; }, 2400);
+      }
+
+      /* ================= 全局旋转黑胶音乐盒（同窗零阻断） ================= */
       var bgm = document.getElementById('bgm');
-      var bgmFileInput = document.getElementById('bgmFileInput');
       var vinylDisc = document.getElementById('vinylDisc');
       var vinylArm = document.getElementById('vinylArm');
       var vinylWidget = document.getElementById('vinylWidget');
@@ -110,17 +1046,14 @@
       var progressTrack = document.getElementById('songProgressTrack');
       var progressFill = document.getElementById('songProgressFill');
 
-      // 内置两首优美纯音乐（无外部音频依赖，开箱即播）
       var NOTE = {
         C3:130.81,D3:146.83,E3:164.81,F3:174.61,G3:196.00,A3:220.00,B3:246.94,
         C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.00,A4:440.00,B4:493.88,
         C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99,A5:880.00,C6:1046.50
       };
-
       var BUILTIN = [
         {
-          title: '🎵 友谊地久天长 · 跨年钢琴',
-          tempo: 470,
+          title: '🎵 友谊地久天长 · 跨年钢琴', tempo: 470,
           steps: [
             ['G4',1,'C3'],['C5',1.5,'C3'],['C5',0.5,null],['C5',1,'G3'],['E5',1,'E3'],
             ['D5',1.5,'G3'],['C5',0.5,null],['D5',1,'B3'],['E5',1,'G3'],
@@ -133,8 +1066,7 @@
           ]
         },
         {
-          title: '🎵 星河跨年夜 · 暖心八音盒',
-          tempo: 420,
+          title: '🎵 星河跨年夜 · 暖心八音盒', tempo: 420,
           steps: [
             ['G5',1,'C3'],['E5',0.5,null],['G5',0.5,null],['A5',1,'F3'],['G5',1,'C3'],
             ['E5',1,'E3'],['D5',0.5,null],['E5',0.5,null],['C5',2,'C3'],
@@ -148,203 +1080,707 @@
         }
       ];
 
-      var mode = 'builtin'; // 'builtin' | 'local'
-      var builtinIdx = 0;
-      var isPlaying = false;
-      var audioCtx = null;
-      var masterGain = null;
-      var stepIdx = 0;
-      var synthTimer = null;
-      var customUrl = null;
-      var rafId = null;
+      var musicMode = 'builtin', builtinIdx = 0, isPlaying = false;
+      var audioCtx = null, masterGain = null, stepIdx = 0, synthTimer = null, customUrl = null, audioRaf = null;
 
-      function formatTime(sec) {
-        if (!sec || isNaN(sec)) return '00:00';
-        var m = Math.floor(sec / 60);
-        var s = Math.floor(sec % 60);
-        return (m < 10 ? '0' + m : m) + ':' + (s < 10 ? '0' + s : s);
+      function fmtTime(s) {
+        if (!s || isNaN(s)) return '00:00';
+        var m = Math.floor(s / 60), r = Math.floor(s % 60);
+        return (m < 10 ? '0' + m : m) + ':' + (r < 10 ? '0' + r : r);
       }
-
-      function syncVisual(playing) {
-        isPlaying = playing;
-        vinylDisc.classList.toggle('playing', playing);
-        vinylArm.classList.toggle('playing', playing);
-        vinylWidget.classList.toggle('playing', playing);
+      function syncMusicUI(p) {
+        isPlaying = p;
+        vinylDisc.classList.toggle('playing', p);
+        vinylArm.classList.toggle('playing', p);
+        vinylWidget.classList.toggle('playing', p);
       }
-
       function ensureCtx() {
-        if (audioCtx) {
-          if (audioCtx.state === 'suspended') audioCtx.resume().catch(function () {});
+        try {
+          if (audioCtx) {
+            if (audioCtx.state === 'suspended') {
+              var res = audioCtx.resume();
+              if (res && typeof res.catch === 'function') res.catch(function () {});
+            }
+            return true;
+          }
+          var AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return false;
+          audioCtx = new AC();
+          masterGain = audioCtx.createGain();
+          masterGain.gain.value = 0.42;
+          masterGain.connect(audioCtx.destination);
           return true;
+        } catch (e) {
+          return false;
         }
-        var AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return false;
-        audioCtx = new AC();
-        masterGain = audioCtx.createGain();
-        masterGain.gain.value = 0.42;
-
-        var delay = audioCtx.createDelay(1.0);
-        delay.delayTime.value = 0.3;
-        var fb = audioCtx.createGain();
-        fb.gain.value = 0.25;
-        masterGain.connect(audioCtx.destination);
-        masterGain.connect(delay);
-        delay.connect(fb);
-        fb.connect(delay);
-        delay.connect(audioCtx.destination);
-        return true;
       }
-
-      function playSynthTone(freq, dur, isBass) {
+      function playTone(freq, dur, isBass) {
         if (!audioCtx) return;
         var now = audioCtx.currentTime;
-        var osc = audioCtx.createOscillator();
-        var env = audioCtx.createGain();
+        var osc = audioCtx.createOscillator(), env = audioCtx.createGain();
         osc.type = isBass ? 'sine' : 'triangle';
         osc.frequency.setValueAtTime(freq, now);
         env.gain.setValueAtTime(0.0001, now);
         env.gain.linearRampToValueAtTime(isBass ? 0.14 : 0.24, now + 0.018);
         env.gain.exponentialRampToValueAtTime(0.0008, now + Math.max(0.85, dur * 1.65));
-        osc.connect(env);
-        env.connect(masterGain);
-        osc.start(now);
-        osc.stop(now + Math.max(0.9, dur * 1.7));
+        osc.connect(env); env.connect(masterGain);
+        osc.start(now); osc.stop(now + Math.max(0.9, dur * 1.7));
       }
-
       function tickSynth() {
-        if (!isPlaying || mode !== 'builtin') return;
+        if (!isPlaying || musicMode !== 'builtin') return;
         var tr = BUILTIN[builtinIdx];
         var item = tr.steps[stepIdx % tr.steps.length];
         stepIdx++;
         var dur = (item[1] * tr.tempo) / 1000;
-        if (item[0] && NOTE[item[0]]) playSynthTone(NOTE[item[0]], dur, false);
-        if (item[2] && NOTE[item[2]]) playSynthTone(NOTE[item[2]], dur * 1.35, true);
-
-        var pct = ((stepIdx % tr.steps.length) / tr.steps.length) * 100;
-        progressFill.style.width = pct.toFixed(1) + '%';
-        songTimeEl.textContent = formatTime(stepIdx * 0.65) + ' / 循 环';
-
+        if (item[0] && NOTE[item[0]]) playTone(NOTE[item[0]], dur, false);
+        if (item[2] && NOTE[item[2]]) playTone(NOTE[item[2]], dur * 1.35, true);
+        progressFill.style.width = (((stepIdx % tr.steps.length) / tr.steps.length) * 100).toFixed(1) + '%';
+        songTimeEl.textContent = fmtTime(stepIdx * 0.65) + ' / 循环';
         synthTimer = setTimeout(tickSynth, item[1] * tr.tempo);
       }
-
-      function updateLocalProgress() {
-        if (mode !== 'local') return;
-        var cur = bgm.currentTime || 0;
+      function tickLocalProgress() {
+        if (musicMode !== 'local') return;
         var dur = (bgm.duration && !isNaN(bgm.duration)) ? bgm.duration : 180;
-        progressFill.style.width = Math.min(100, (cur / dur) * 100) + '%';
-        songTimeEl.textContent = formatTime(cur) + ' / ' + formatTime(dur);
-        if (isPlaying) rafId = requestAnimationFrame(updateLocalProgress);
+        progressFill.style.width = Math.min(100, ((bgm.currentTime || 0) / dur) * 100) + '%';
+        songTimeEl.textContent = fmtTime(bgm.currentTime) + ' / ' + fmtTime(dur);
+        if (isPlaying) audioRaf = requestAnimationFrame(tickLocalProgress);
       }
-
       function playMusic() {
-        clearTimeout(synthTimer);
-        cancelAnimationFrame(rafId);
-
-        if (mode === 'local' && bgm.src) {
-          bgm.muted = false;
-          var p = bgm.play();
-          if (p && p.then) {
-            p.then(function () {
-              syncVisual(true);
-              rafId = requestAnimationFrame(updateLocalProgress);
-            }).catch(function () {});
+        try {
+          clearTimeout(synthTimer); cancelAnimationFrame(audioRaf);
+          if (musicMode === 'local' && bgm.src) {
+            bgm.muted = false;
+            var pr = bgm.play();
+            if (pr && pr.then) pr.then(function () { syncMusicUI(true); audioRaf = requestAnimationFrame(tickLocalProgress); }).catch(function () {});
+          } else {
+            if (!ensureCtx()) return;
+            syncMusicUI(true);
+            tickSynth();
           }
-        } else {
-          if (!ensureCtx()) return;
-          syncVisual(true);
-          tickSynth();
-        }
+        } catch (e) {}
       }
-
       function pauseMusic() {
-        clearTimeout(synthTimer);
-        cancelAnimationFrame(rafId);
+        clearTimeout(synthTimer); cancelAnimationFrame(audioRaf);
         if (!bgm.paused) bgm.pause();
-        syncVisual(false);
-      }
-
-      function toggleMusic() {
-        if (isPlaying) pauseMusic();
-        else playMusic();
+        syncMusicUI(false);
       }
 
       vinylWidget.addEventListener('click', function (e) {
         if (e.target.closest('.vinyl-controls-mini') || e.target.closest('#songProgressTrack')) return;
-        toggleMusic();
+        if (isPlaying) pauseMusic(); else playMusic();
       });
-
       progressTrack.addEventListener('click', function (e) {
         e.stopPropagation();
-        if (mode !== 'local' || !bgm.duration) return;
+        if (musicMode !== 'local' || !bgm.duration) return;
         var rect = progressTrack.getBoundingClientRect();
-        var ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-        bgm.currentTime = ratio * bgm.duration;
-        updateLocalProgress();
+        bgm.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * bgm.duration;
       });
-
       document.getElementById('btnSwitchTrack').addEventListener('click', function (e) {
-        e.stopPropagation();
-        pauseMusic();
-        mode = 'builtin';
-        builtinIdx = (builtinIdx + 1) % BUILTIN.length;
-        stepIdx = 0;
-        songNameEl.textContent = BUILTIN[builtinIdx].title;
+        e.stopPropagation(); pauseMusic(); musicMode = 'builtin';
+        builtinIdx = (builtinIdx + 1) % BUILTIN.length; stepIdx = 0;
+        songNameEl.textContent = BUILTIN[builtinIdx].title; playMusic();
+      });
+      document.getElementById('btnImportBgm').addEventListener('click', function (e) {
+        e.stopPropagation(); document.getElementById('bgmFileInput').click();
+      });
+      document.getElementById('bgmFileInput').addEventListener('change', async function () {
+        var f = this.files && this.files[0]; this.value = '';
+        if (!f) return;
+        if (window.NYStoryStore) await window.NYStoryStore.saveBgm(f);
+        if (customUrl) URL.revokeObjectURL(customUrl);
+        customUrl = URL.createObjectURL(f);
+        pauseMusic(); musicMode = 'local'; bgm.src = customUrl;
+        songNameEl.textContent = '🎵 ' + f.name.replace(/\.[^.]+$/, '');
         playMusic();
       });
-
-      document.getElementById('btnImportBgm').addEventListener('click', function (e) {
-        e.stopPropagation();
-        bgmFileInput.click();
-      });
-
-      bgmFileInput.addEventListener('change', async function () {
-        var file = bgmFileInput.files && bgmFileInput.files[0];
-        bgmFileInput.value = '';
-        if (!file) return;
-        await window.NYStoryStore.saveBgm(file);
-        loadCustomBlob(file, file.name.replace(/\.[^.]+$/, ''), true);
-      });
-
-      function loadCustomBlob(blob, name, autoPlay) {
-        if (customUrl) URL.revokeObjectURL(customUrl);
-        customUrl = URL.createObjectURL(blob);
-        pauseMusic();
-        mode = 'local';
-        bgm.src = customUrl;
-        songNameEl.textContent = '🎵 ' + name;
-        if (autoPlay) playMusic();
-      }
-
-      // 恢复用户之前导入过的本地音乐
       if (window.NYStoryStore) {
         window.NYStoryStore.getBgm().then(function (rec) {
           if (rec && rec.blob) {
-            loadCustomBlob(rec.blob, rec.name, false);
+            customUrl = URL.createObjectURL(rec.blob);
+            musicMode = 'local'; bgm.src = customUrl;
+            songNameEl.textContent = '🎵 ' + rec.name;
           }
         }).catch(function () {});
       }
+      document.addEventListener('WeixinJSBridgeReady', function () { if (!isPlaying) playMusic(); }, false);
 
-      // 微信内置浏览器自动播放桥接 + 移动端首次触碰解锁音频
-      document.addEventListener('WeixinJSBridgeReady', function () {
+      /* ================= 全局五阶段毫秒切换引擎 ================= */
+      var activeStage = 'login';
+      var introTimers = [];
+      var introRunning = false;
+      var finaleRunning = false;
+      var memoriesInited = false;
+
+      function clearIntroTimers() {
+        introTimers.forEach(function (t) { clearTimeout(t); });
+        introTimers = [];
+        introRunning = false;
+      }
+
+      window.switchStage = function (name) {
+        clearIntroTimers();
+        finaleRunning = false;
+        clearInterval(finaleInterval);
+        clearInterval(blessInterval);
+        activeStage = name;
+
+        document.querySelectorAll('.stage-screen').forEach(function (sec) {
+          sec.classList.toggle('active', sec.id === 'stage-' + name);
+        });
+        document.getElementById('globalDecor').style.display = (name === 'finale') ? 'none' : 'block';
+
+        if (name === 'intro') startIntroStage();
+        else if (name === 'ceremony') {
+          var l = document.getElementById('ceremonyLantern');
+          setTimeout(function () { l.classList.add('lit'); }, 700);
+        } else if (name === 'memories') {
+          if (!memoriesInited) { memoriesInited = true; initMemoriesStage(); }
+          if (typeof window.goToSlide === 'function') window.goToSlide(currentSlide);
+          startTypewriterIfNeeded();
+        } else if (name === 'finale') {
+          startFinaleStage();
+        }
+      };
+
+      /* ================= 阶段一：登录交互（兼容微信单击与触控） ================= */
+      var nameInp = document.getElementById('userName');
+      var pwdInp = document.getElementById('pwd');
+      var errEl = document.getElementById('errorMsg');
+      nameInp.value = recipient;
+      applyRecipientName(recipient);
+
+      var diffDays = Math.max(0, Math.ceil((new Date(2027, 0, 1).getTime() - Date.now()) / 86400000));
+      document.getElementById('daysLeftVal').textContent = diffDays > 0 ? (diffDays + ' 天') : '已启新岁';
+
+      document.getElementById('fillPwdBtn').addEventListener('click', function () {
+        pwdInp.value = '2027';
+        errEl.textContent = '已帮你填好口令 2027，点击上方按钮出发吧！';
+      });
+
+      var loginLock = false;
+      function handleLoginTrigger(e) {
+        if (e) e.preventDefault();
+        if (loginLock) return;
+        var n = (nameInp.value || '').trim() || '亲爱的你';
+        var p = (pwdInp.value || '').trim();
+        if (p.length !== 4) {
+          errEl.textContent = '跨年口令是 4 位数字哦（试试输入 2027）！';
+          pwdInp.focus();
+          return;
+        }
+        loginLock = true;
+        errEl.textContent = '';
+        applyRecipientName(n);
         if (!isPlaying) playMusic();
-      }, false);
+        switchStage('intro');
+        setTimeout(function () { loginLock = false; }, 600);
+      }
 
-      ['touchstart', 'pointerdown'].forEach(function (evt) {
-        window.addEventListener(evt, function unlockOnce() {
-          if (audioCtx && audioCtx.state === 'suspended') {
-            audioCtx.resume().catch(function () {});
+      var loginBtn = document.getElementById('loginBtn');
+      loginBtn.addEventListener('click', handleLoginTrigger);
+      pwdInp.addEventListener('keydown', function (e) { if (e.key === 'Enter') handleLoginTrigger(e); });
+
+      /* ================= 阶段二：星光点阵汇聚开场 ================= */
+      var introParticles = [], introSnow = [];
+      function startIntroStage() {
+        var canvas = document.getElementById('introCanvas');
+        var ctx = canvas.getContext('2d');
+        var sc = document.createElement('canvas');
+        var sctx = sc.getContext('2d', { willReadFrequently: true });
+        var W = canvas.width = window.innerWidth;
+        var H = canvas.height = window.innerHeight;
+        introParticles = [];
+        introSnow = [];
+        for (var i = 0; i < 48; i++) {
+          introSnow.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + 1, vy: Math.random() * 0.7 + 0.3, a: Math.random() * 0.48 + 0.18 });
+        }
+
+        var box = document.getElementById('introProgressBox');
+        var bar = document.getElementById('introProgressBar');
+        box.style.display = 'none';
+        bar.style.width = '0%';
+
+        function morph(text) {
+          var sw = Math.min(860, Math.max(300, Math.floor(W * 0.86)));
+          var sh = 170;
+          sc.width = sw; sc.height = sh;
+          sctx.clearRect(0, 0, sw, sh);
+          var fs = Math.max(32, Math.min(88, Math.floor(sw / Math.max(4, text.length * 1.1))));
+          sctx.fillStyle = '#ffffff'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+          sctx.font = '800 ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+          sctx.fillText(text, sw / 2, sh / 2);
+          var d = sctx.getImageData(0, 0, sw, sh).data;
+          var step = W < 640 ? 4 : 3, pts = [];
+          for (var y = 0; y < sh; y += step) {
+            for (var x = 0; x < sw; x += step) {
+              if (d[(y * sw + x) * 4 + 3] > 140) pts.push({ x: W / 2 - sw / 2 + x, y: H * 0.44 - sh / 2 + y });
+            }
+          }
+          var next = [], stride = Math.max(1, Math.ceil(pts.length / 950));
+          for (var k = 0; k < pts.length; k += stride) {
+            var old = introParticles[next.length % Math.max(1, introParticles.length)];
+            next.push({ x: old ? old.x : Math.random() * W, y: old ? old.y : Math.random() * H, vx: (Math.random() - 0.5) * 14, vy: (Math.random() - 0.5) * 14, tx: pts[k].x, ty: pts[k].y, r: 1.4 + Math.random() * 1.2 });
+          }
+          introParticles = next;
+        }
+
+        introRunning = true;
+        function drawIntro() {
+          if (!introRunning) return;
+          ctx.clearRect(0, 0, W, H);
+          for (var i = 0; i < introSnow.length; i++) {
+            var s = introSnow[i]; s.y += s.vy; if (s.y > H) { s.y = -4; s.x = Math.random() * W; }
+            ctx.fillStyle = 'rgba(255,255,255,' + s.a + ')';
+            ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2); ctx.fill();
+          }
+          for (var j = 0; j < introParticles.length; j++) {
+            var p = introParticles[j];
+            p.vx = (p.vx + (p.tx - p.x) * 0.09) * 0.78;
+            p.vy = (p.vy + (p.ty - p.y) * 0.09) * 0.78;
+            p.x += p.vx; p.y += p.vy;
+            ctx.fillStyle = 'rgba(255,252,238,0.95)';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          }
+          requestAnimationFrame(drawIntro);
+        }
+        drawIntro();
+
+        morph('Hi ' + recipient);
+        introTimers.push(setTimeout(function () { morph('再见 2026'); }, 1550));
+        introTimers.push(setTimeout(function () { morph('2027 新年快乐'); }, 3100));
+        introTimers.push(setTimeout(function () {
+          box.style.display = 'flex';
+          setTimeout(function () { bar.style.width = '100%'; }, 50);
+        }, 4350));
+        introTimers.push(setTimeout(function () { switchStage('ceremony'); }, 5900));
+      }
+      document.getElementById('btnSkipIntro').addEventListener('click', function () { switchStage('ceremony'); });
+
+      /* ================= 阶段三：红灯笼仪式与趣味闪避按钮 ================= */
+      document.getElementById('ceremonyLantern').addEventListener('click', function () {
+        this.classList.add('lit');
+        document.getElementById('tapHint').textContent = '🏮 2027 鸿运灯笼已点亮！快点击下方进入回忆长卷 🏮';
+        if (!isPlaying) playMusic();
+      });
+      document.getElementById('btnYes').addEventListener('click', function () {
+        if (!isPlaying) playMusic();
+        switchStage('memories');
+      });
+      var btnNo = document.getElementById('btnNo');
+      var teaseMsg = document.getElementById('teaseMsg');
+      var teases = ['休想点到我！2027 必须一起跨年！😜', '这个按钮有闪现技能，快点左边那个啦 ✨', '别挣扎了，回忆画卷里全是惊喜哦 🎁', '抓不到吧哈哈~ 2027 好运已经锁定你啦！'];
+      var dodgeIdx = 0;
+      function dodge(e) {
+        if (e) e.preventDefault();
+        btnNo.style.position = 'fixed';
+        btnNo.style.left = (20 + Math.random() * Math.max(40, window.innerWidth - 150)) + 'px';
+        btnNo.style.top = (76 + Math.random() * Math.max(80, window.innerHeight - 160)) + 'px';
+        teaseMsg.textContent = teases[dodgeIdx++ % teases.length];
+      }
+      btnNo.addEventListener('mouseenter', dodge);
+      btnNo.addEventListener('touchstart', dodge, { passive: false });
+      btnNo.addEventListener('click', dodge);
+
+      /* ================= 阶段四：12 幕垂直切页画卷 + 45 格相册 + 互动边栏 ================= */
+      var typingStarted = false;
+      function startTypewriterIfNeeded() {
+        if (typingStarted) return;
+        typingStarted = true;
+        var lines = [
+          '告别滚烫的 2026，迎来崭新的 2027。',
+          '愿你能精致到老，眼里长着太阳，笑里全是坦荡。',
+          '阳光下永远像个孩子，风雨里像个大人，无畏亦无惧。',
+          '愿新年，胜旧年，岁岁常欢愉，万事皆胜意！'
+        ];
+        var target = document.getElementById('typedContent');
+        var li = 0, ci = 0, div = null;
+        function step() {
+          if (li >= lines.length) return;
+          if (!div) { div = document.createElement('div'); div.style.minHeight = '1.85em'; target.appendChild(div); }
+          if (ci < lines[li].length) { div.textContent += lines[li].charAt(ci++); setTimeout(step, 56); }
+          else { li++; ci = 0; div = null; setTimeout(step, 360); }
+        }
+        setTimeout(step, 220);
+      }
+
+      var currentSlide = 0, totalSlides = 12, isScrolling = false;
+      function initMemoriesStage() {
+        // 飘落花瓣画布
+        var pc = document.getElementById('petalCanvas'), pctx = pc.getContext('2d');
+        var PW = pc.width = window.innerWidth, PH = pc.height = window.innerHeight;
+        window.addEventListener('resize', function () { PW = pc.width = window.innerWidth; PH = pc.height = window.innerHeight; });
+        var petals = [];
+        for (var i = 0; i < 28; i++) petals.push({ x: Math.random() * PW, y: Math.random() * PH, r: Math.random() * 4 + 2.5, vy: Math.random() * 0.9 + 0.4, rot: Math.random() * 6, gold: Math.random() > 0.5 });
+        function drawPetals() {
+          if (activeStage === 'memories') {
+            pctx.clearRect(0, 0, PW, PH);
+            for (var k = 0; k < petals.length; k++) {
+              var p = petals[k]; p.y += p.vy; p.x += Math.sin(p.y * 0.01) * 0.4; p.rot += 0.02;
+              if (p.y > PH + 10) { p.y = -10; p.x = Math.random() * PW; }
+              pctx.save(); pctx.translate(p.x, p.y); pctx.rotate(p.rot);
+              pctx.fillStyle = p.gold ? 'rgba(255,232,162,0.55)' : 'rgba(255,240,244,0.58)';
+              pctx.beginPath(); pctx.ellipse(0, 0, p.r, p.r * 0.55, 0, 0, Math.PI * 2); pctx.fill(); pctx.restore();
+            }
+          }
+          requestAnimationFrame(drawPetals);
+        }
+        drawPetals();
+
+        // 5 组 45 格九宫格照片相册
+        var GRIDS = {
+          spring: [{id:'s1-1',i:'🌸',t:'春日出发',s:'晨读'},{id:'s1-2',i:'📚',t:'书香时光',s:'书香'},{id:'s1-3',i:'🎓',t:'并肩奔跑',s:'启程'},{id:'s1-4',i:'✏️',t:'专注时刻',s:'专注'},{id:'s1-5',i:'🎹',t:'心动旋律',s:'乐章'},{id:'s1-6',i:'🌅',t:'放学晚霞',s:'夕阳'},{id:'s1-7',i:'🌱',t:'青葱岁月',s:'明朗'},{id:'s1-8',i:'😊',t:'灿烂笑脸',s:'欢笑'},{id:'s1-9',i:'✨',t:'梦想发芽',s:'筑梦'}],
+          food: [{id:'s2-1',i:'🍲',t:'滚烫火锅',s:'大餐'},{id:'s2-2',i:'🍰',t:'甜蜜蛋糕',s:'甜点'},{id:'s2-3',i:'🍖',t:'深夜烤肉',s:'滚烫'},{id:'s2-4',i:'🧋',t:'快乐奶茶',s:'微甜'},{id:'s2-5',i:'☕',t:'午后拿铁',s:'醇香'},{id:'s2-6',i:'🍓',t:'草莓甜品',s:'热爱'},{id:'s2-7',i:'🍜',t:'人间烟火',s:'暖胃'},{id:'s2-8',i:'🥂',t:'举杯碰盏',s:'碰杯'},{id:'s2-9',i:'🎉',t:'团圆欢聚',s:'欢欣'}],
+          travel: [{id:'s3-1',i:'🎡',t:'摩天轮',s:'童话'},{id:'s3-2',i:'🌊',t:'蔚蓝海滩',s:'海风'},{id:'s3-3',i:'🏞️',t:'湖光山色',s:'泛舟'},{id:'s3-4',i:'🔥',t:'星空篝火',s:'篝火'},{id:'s3-5',i:'🌇',t:'海滨日落',s:'晚霞'},{id:'s3-6',i:'🏖️',t:'金沙碧浪',s:'逐浪'},{id:'s3-7',i:'🚂',t:'在路上',s:'远行'},{id:'s3-8',i:'🎶',t:'现场狂欢',s:'热爱'},{id:'s3-9',i:'🎈',t:'向风奔跑',s:'自由'}],
+          daily: [{id:'s4-1',i:'🎈',t:'欢聚派对',s:'派对'},{id:'s4-2',i:'🥂',t:'好友同框',s:'挚友'},{id:'s4-3',i:'🐱',t:'治愈萌宠',s:'暖阳'},{id:'s4-4',i:'🌤️',t:'慵懒午后',s:'惬意'},{id:'s4-5',i:'🎧',t:'单曲循环',s:'纯粹'},{id:'s4-6',i:'🌃',t:'温柔归途',s:'温馨'},{id:'s4-7',i:'📸',t:'随手定格',s:'笑颜'},{id:'s4-8',i:'🌙',t:'深夜守候',s:'长情'},{id:'s4-9',i:'🕯️',t:'岁末微光',s:'微光'}],
+          bless: [{id:'s5-1',i:'🥤',t:'百事可乐',s:'百事乐'},{id:'s5-2',i:'🍊',t:'万事芬达',s:'心飞扬'},{id:'s5-3',i:'🏮',t:'平安喜乐',s:'平安'},{id:'s5-4',i:'💰',t:'暴富自由',s:'暴富'},{id:'s5-5',i:'❤️',t:'奔赴热爱',s:'热爱'},{id:'s5-6',i:'🎆',t:'岁岁常欢',s:'常欢愉'},{id:'s5-7',i:'🌠',t:'所求皆愿',s:'如愿'},{id:'s5-8',i:'🚀',t:'前程似锦',s:'锦绣'},{id:'s5-9',i:'👑',t:'2027 胜意',s:'万事胜'}]
+        };
+        var photoMap = new Map(), allSlotIds = [], activeSlotId = null, lbSlotId = null;
+
+        function renderSlot(slotId, url) {
+          var cell = document.querySelector('.grid-cell[data-slot="' + slotId + '"]');
+          if (!cell) return;
+          var img = cell.querySelector('img.cell-photo'), ph = cell.querySelector('.cell-placeholder');
+          if (url) {
+            if (!img) { img = document.createElement('img'); img.className = 'cell-photo'; img.alt = '回忆照片'; cell.insertBefore(img, cell.firstChild); }
+            img.src = url; if (ph) ph.style.display = 'none';
+          } else {
+            if (img) img.remove(); if (ph) ph.style.display = 'flex';
+          }
+          document.getElementById('photoFilledNum').textContent = String(photoMap.size);
+        }
+
+        async function saveFileToSlot(slotId, file, silent) {
+          try {
+            var url = await window.NYStoryStore.compressImage(file);
+            await window.NYStoryStore.savePhoto(slotId, url);
+            photoMap.set(slotId, url); renderSlot(slotId, url);
+            if (!silent) showToast('照片已永久存入画册 ✨');
+          } catch (e) { showToast('照片读取失败，请换一张尝试'); }
+        }
+        async function removeSlot(slotId) {
+          await window.NYStoryStore.deletePhoto(slotId);
+          photoMap.delete(slotId); renderSlot(slotId, null); showToast('已清空此格');
+        }
+        function openLB(slotId, title) {
+          var url = photoMap.get(slotId); if (!url) return;
+          lbSlotId = slotId;
+          document.getElementById('lightboxImg').src = url;
+          document.getElementById('lightboxCap').textContent = title + ' · 2026–2027 珍藏瞬间';
+          document.getElementById('lightbox').hidden = false;
+        }
+
+        Object.keys(GRIDS).forEach(function (g) {
+          var box = document.querySelector('[data-grid-group="' + g + '"]'); if (!box) return;
+          GRIDS[g].forEach(function (it) {
+            allSlotIds.push(it.id);
+            var cell = document.createElement('div');
+            cell.className = 'grid-cell'; cell.setAttribute('data-slot', it.id);
+            cell.innerHTML = '<div class="cell-placeholder"><span class="ph-icon">' + it.i + '</span><span class="ph-title">' + it.t + '</span><span class="ph-hint">点击/拖入照片</span></div>' +
+              '<div class="cell-actions-bar"><button type="button" class="cell-mini-btn" data-act="up">换图</button><button type="button" class="cell-mini-btn" data-act="zoom">大图</button><button type="button" class="cell-mini-btn" data-act="del">清空</button></div>' +
+              '<span class="grid-sticker">' + it.s + '</span>';
+            cell.addEventListener('click', function (e) {
+              var b = e.target.closest('.cell-mini-btn');
+              if (b) {
+                e.stopPropagation();
+                var a = b.getAttribute('data-act');
+                if (a === 'up') { activeSlotId = it.id; document.getElementById('singlePhotoInput').click(); }
+                else if (a === 'zoom') openLB(it.id, it.t);
+                else if (a === 'del') removeSlot(it.id);
+                return;
+              }
+              if (photoMap.has(it.id)) openLB(it.id, it.t);
+              else { activeSlotId = it.id; document.getElementById('singlePhotoInput').click(); }
+            });
+            cell.addEventListener('dragover', function (e) { e.preventDefault(); cell.classList.add('drag-over'); });
+            cell.addEventListener('dragleave', function () { cell.classList.remove('drag-over'); });
+            cell.addEventListener('drop', function (e) {
+              e.preventDefault(); cell.classList.remove('drag-over');
+              var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+              if (f && f.type.startsWith('image/')) saveFileToSlot(it.id, f);
+            });
+            box.appendChild(cell);
+          });
+        });
+
+        document.getElementById('singlePhotoInput').addEventListener('change', function () {
+          var f = this.files && this.files[0]; this.value = '';
+          if (f && activeSlotId) saveFileToSlot(activeSlotId, f);
+        });
+        document.getElementById('btnBatchPhotos').addEventListener('click', function () { document.getElementById('batchPhotoInput').click(); });
+        document.getElementById('batchPhotoInput').addEventListener('change', async function () {
+          var files = Array.from(this.files || []).filter(function (f) { return f.type.startsWith('image/'); }); this.value = '';
+          if (!files.length) return;
+          var targets = allSlotIds.filter(function (id) { return !photoMap.has(id); });
+          if (!targets.length) targets = allSlotIds;
+          var n = 0;
+          for (var i = 0; i < files.length && i < targets.length; i++) { await saveFileToSlot(targets[i], files[i], true); n++; }
+          showToast('已批量永久存入 ' + n + ' 张照片 ✨');
+          if (currentSlide === 0 && n > 0) goToSlide(1);
+        });
+        document.getElementById('closeLightbox').addEventListener('click', function () { document.getElementById('lightbox').hidden = true; });
+        document.getElementById('lightbox').addEventListener('click', function (e) { if (e.target.id === 'lightbox') e.target.hidden = true; });
+        document.getElementById('lbReplaceBtn').addEventListener('click', function () { document.getElementById('lightbox').hidden = true; activeSlotId = lbSlotId; document.getElementById('singlePhotoInput').click(); });
+        document.getElementById('lbDeleteBtn').addEventListener('click', function () { document.getElementById('lightbox').hidden = true; if (lbSlotId) removeSlot(lbSlotId); });
+
+        if (window.NYStoryStore) {
+          window.NYStoryStore.getAllPhotos().then(function (rows) {
+            (rows || []).forEach(function (r) { if (r && r.slotId && r.dataUrl) { photoMap.set(r.slotId, r.dataUrl); renderSlot(r.slotId, r.dataUrl); } });
+          }).catch(function () {});
+        }
+
+        // 12 幕切页控制
+        var track = document.getElementById('slideTrack');
+        var dots = document.querySelectorAll('.nav-dot');
+        window.goToSlide = function (idx) {
+          idx = Math.max(0, Math.min(totalSlides - 1, idx));
+          currentSlide = idx;
+          track.style.transform = 'translateY(-' + (currentSlide * (100 / totalSlides)) + '%)';
+          dots.forEach(function (d, i) { d.classList.toggle('active', i === currentSlide); });
+          var isLast = currentSlide === totalSlides - 1;
+          document.getElementById('lanternGamePane').style.display = isLast ? 'none' : 'flex';
+          document.getElementById('slideFinalPane').style.display = isLast ? 'flex' : 'none';
+          document.getElementById('gachaGamePane').style.display = isLast ? 'none' : 'flex';
+          document.getElementById('slideGiftPane').style.display = isLast ? 'flex' : 'none';
+          document.getElementById('slideDownBtn').textContent = isLast
+            ? '🎆 开启 2027 宇宙终极烟花彩蛋 (12/12)'
+            : ('⬇️ 点击翻页看第 ' + (currentSlide + 2) + ' 幕 (' + (currentSlide + 1) + '/' + totalSlides + ')');
+        };
+        window.nextSlide = function () {
+          if (currentSlide < totalSlides - 1) window.goToSlide(currentSlide + 1);
+          else window.switchStage('finale');
+        };
+        dots.forEach(function (d) { d.addEventListener('click', function () { window.goToSlide(parseInt(d.getAttribute('data-index'), 10)); }); });
+
+        window.addEventListener('wheel', function (e) {
+          if (activeStage !== 'memories' || !document.getElementById('lightbox').hidden || isScrolling) return;
+          isScrolling = true;
+          if (e.deltaY > 0) window.goToSlide(currentSlide + 1); else window.goToSlide(currentSlide - 1);
+          setTimeout(function () { isScrolling = false; }, 600);
+        }, { passive: true });
+
+        var touchY = 0, touchBox = null;
+        window.addEventListener('touchstart', function (e) {
+          if (activeStage !== 'memories') return;
+          touchY = e.touches[0].clientY;
+          touchBox = e.target && e.target.closest ? e.target.closest('.grand-frame,.bigdata-card,.privilege-wall-card,.capsule-card,.awards-card,.countdown-slide-card,.letter-card') : null;
+        }, { passive: true });
+        window.addEventListener('touchend', function (e) {
+          if (activeStage !== 'memories' || !document.getElementById('lightbox').hidden) return;
+          var dy = touchY - e.changedTouches[0].clientY;
+          if (Math.abs(dy) > 48) {
+            if (touchBox && touchBox.scrollHeight > touchBox.clientHeight + 6) {
+              if (dy > 0 && touchBox.scrollTop + touchBox.clientHeight < touchBox.scrollHeight - 4) return;
+              if (dy < 0 && touchBox.scrollTop > 4) return;
+            }
+            if (dy > 0) window.nextSlide(); else window.goToSlide(currentSlide - 1);
           }
         }, { passive: true });
-      });
 
-      // 接收 iframe 内部登录成功或点击触发音乐的消息
-      window.addEventListener('message', function (e) {
-        if (e.data && (e.data.type === 'LOGIN_SUCCESS' || e.data.action === 'playMusic')) {
-          if (!isPlaying) playMusic();
+        window.flipPrivilegeCard = function (c) {
+          c.classList.toggle('flipped');
+          document.getElementById('privilegeCounterText').textContent = '已解锁: ' + document.querySelectorAll('.flip-card-box.flipped').length + ' / 4 张 🌟';
+        };
+
+        document.getElementById('capsuleForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          var inp = document.getElementById('capsuleInput'), v = inp.value.trim(); if (!v) return;
+          var c = document.createElement('div'); c.className = 'wish-tag-card active';
+          c.onclick = function () { c.classList.toggle('active'); };
+          c.innerHTML = '<div class="wish-tag-title">✨【专属新愿】</div><div class="wish-tag-desc"></div>';
+          c.querySelector('.wish-tag-desc').textContent = v;
+          document.getElementById('wishTagsGrid').appendChild(c); inp.value = '';
+          showToast('已封存进 2027 时空胶囊！');
+        });
+
+        function tickCD() {
+          var now = new Date(), ty = (now.getMonth() === 0 && now.getDate() === 1) ? now.getFullYear() : now.getFullYear() + 1;
+          var diff = new Date(ty, 0, 1).getTime() - now.getTime();
+          if (diff <= 0) {
+            document.getElementById('cdSlideTitle').textContent = ty + ' 新年已至 · 万象更新！';
+            ['cdDays','cdHours','cdMinutes','cdSeconds'].forEach(function (id) { document.getElementById(id).textContent = '00'; });
+            return;
+          }
+          var s = Math.floor(diff / 1000);
+          document.getElementById('cdDays').textContent = String(Math.floor(s / 86400)).padStart(2, '0');
+          document.getElementById('cdHours').textContent = String(Math.floor((s % 86400) / 3600)).padStart(2, '0');
+          document.getElementById('cdMinutes').textContent = String(Math.floor((s % 3600) / 60)).padStart(2, '0');
+          document.getElementById('cdSeconds').textContent = String(s % 60).padStart(2, '0');
+          var ys = new Date(now.getFullYear(), 0, 1).getTime(), ye = new Date(now.getFullYear() + 1, 0, 1).getTime();
+          var pct = Math.min(100, ((now.getTime() - ys) / (ye - ys)) * 100).toFixed(2) + '%';
+          document.getElementById('yearPctText').textContent = pct;
+          document.getElementById('yearBarFill').style.width = pct;
         }
-      });
+        tickCD(); setInterval(tickCD, 1000);
 
-      window.playMusic = playMusic;
+        // 左侧戳灯笼 + 右侧扭蛋机
+        var stage = document.getElementById('miniLanternStage'), score = 0, combo = 0, cTimer = null;
+        var types = [{bg:'radial-gradient(circle at 35% 35%,#ff8598,#d92d4b)',t:'🏮',p:10,l:'+10 平安'},{bg:'radial-gradient(circle at 35% 35%,#ffe07d,#f59e0b)',t:'💰',p:20,l:'+20 暴富'},{bg:'radial-gradient(circle at 35% 35%,#ff9a76,#e84a5f)',t:'✨',p:30,l:'+30 胜意'},{bg:'radial-gradient(circle at 35% 35%,#f9a8d4,#ec4899)',t:'🎁',p:50,l:'+50 锦鲤'}];
+        function spawnLantern() {
+          if (activeStage !== 'memories' || stage.querySelectorAll('.game-lantern').length >= 6) return;
+          var t = types[Math.floor(Math.random() * types.length)], el = document.createElement('div');
+          el.className = 'game-lantern'; el.style.width = '38px'; el.style.height = '46px';
+          el.style.left = (8 + Math.random() * 68) + '%'; el.style.background = t.bg;
+          el.style.animationDuration = (3.8 + Math.random() * 1.6).toFixed(1) + 's'; el.textContent = t.t;
+          function pop(e) {
+            if (e) e.stopPropagation(); if (el.dataset.pop) return; el.dataset.pop = '1';
+            score += t.p; combo++;
+            document.getElementById('lanternScore').textContent = score;
+            document.getElementById('lanternCombo').textContent = combo;
+            clearTimeout(cTimer); cTimer = setTimeout(function () { combo = 0; document.getElementById('lanternCombo').textContent = '0'; }, 3000);
+            var tip = document.createElement('div'); tip.className = 'pop-feedback-text'; tip.textContent = t.l;
+            tip.style.left = el.style.left; tip.style.top = '45%'; stage.appendChild(tip);
+            setTimeout(function () { tip.remove(); }, 780);
+            el.style.transform = 'scale(1.4)'; el.style.opacity = '0'; setTimeout(function () { el.remove(); }, 160);
+          }
+          el.addEventListener('pointerdown', pop); el.addEventListener('animationend', function () { el.remove(); });
+          stage.appendChild(el);
+        }
+        setInterval(spawnLantern, 950); spawnLantern(); spawnLantern();
+        document.getElementById('btnBurstAll').addEventListener('click', function () { stage.querySelectorAll('.game-lantern').forEach(function (el) { el.dispatchEvent(new Event('pointerdown')); }); });
+        document.getElementById('btnResetLantern').addEventListener('click', function () { score = 0; combo = 0; document.getElementById('lanternScore').textContent = '0'; document.getElementById('lanternCombo').textContent = '0'; stage.innerHTML = ''; });
+
+        var fortunes = [
+          {tag:'👑 上上签 · 暴富锦鲤',text:'2027 财运飙升，心仪好物轻松拿下！'},
+          {tag:'🌸 大吉签 · 桃花温润',text:'遇见同频共振的好人好事，被世界偏爱！'},
+          {tag:'📚 文昌签 · 逢考必过',text:'思路清明效率拉满，学业事业双双上岸！'},
+          {tag:'🍰 快乐签 · 狂吃不胖',text:'奶茶火锅统统零负担，全年气色红润！'},
+          {tag:'🌊 远行签 · 山海成行',text:'收藏夹里的旅行目的地今年全部解锁！'},
+          {tag:'🛡️ 平安签 · 阖家安康',text:'你与家人全年平安顺遂，灯火可亲！'},
+          {tag:'🚀 进阶签 · 贵人相扶',text:'关键节点总有良师益友伸出援手！'},
+          {tag:'✨ 圆满签 · 万事胜意',text:'2027 所有期待皆有回响，岁岁常欢愉！'}
+        ];
+        var colSet = new Set();
+        function pullGacha() {
+          var dome = document.getElementById('gachaDome'), knob = document.getElementById('gachaKnob');
+          dome.classList.add('shaking'); knob.classList.add('spinning');
+          setTimeout(function () {
+            dome.classList.remove('shaking'); knob.classList.remove('spinning');
+            var idx = Math.floor(Math.random() * fortunes.length); colSet.add(idx);
+            document.getElementById('fortuneTag').textContent = fortunes[idx].tag;
+            document.getElementById('fortuneContent').textContent = fortunes[idx].text;
+            document.getElementById('collectionCount').textContent = '收集进度: ' + colSet.size + ' / 8 📜';
+          }, 500);
+        }
+        document.getElementById('btnPullGacha').addEventListener('click', pullGacha);
+        document.getElementById('gachaKnob').addEventListener('click', pullGacha);
+
+        var lw = document.getElementById('leftGameWidget'), rw = document.getElementById('rightGameWidget');
+        document.getElementById('mobileLeftBtn').addEventListener('click', function () { rw.classList.remove('mobile-open'); lw.classList.toggle('mobile-open'); });
+        document.getElementById('mobileRightBtn').addEventListener('click', function () { lw.classList.remove('mobile-open'); rw.classList.toggle('mobile-open'); });
+        document.getElementById('closeLeftGame').addEventListener('click', function () { lw.classList.remove('mobile-open'); });
+        document.getElementById('closeRightGame').addEventListener('click', function () { rw.classList.remove('mobile-open'); });
+      }
+
+      /* ================= 阶段五：宇宙深空 3D 旋转粒子与物理烟花 ================= */
+      var finaleBound = false, finaleInterval = null, blessInterval = null;
+      var finaleApi = { launch: null, nextWord: null, dragStart: null, dragMove: null, dragEnd: null };
+      function startFinaleStage() {
+        var canvas = document.getElementById('finaleCanvas'), ctx = canvas.getContext('2d');
+        var sc = document.createElement('canvas'), sctx = sc.getContext('2d', { willReadFrequently: true });
+        var W = canvas.width = window.innerWidth, H = canvas.height = window.innerHeight;
+        var stars = [], rockets = [], sparks = [], textPts = [];
+        for (var i = 0; i < 140; i++) stars.push({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.5 + 0.4, a: Math.random() * 0.7 + 0.2, sp: Math.random() * 2 + 1 });
+        var words = [recipient + ' 2027', '2027 新年快乐', '万事胜意', '暴富且自由'], wIdx = 0;
+        var rotY = 0, rotX = 0, dragging = false, lx = 0, ly = 0, dx0 = 0, dy0 = 0;
+        var pals = [['#fff6d6','#ffd166','#ff9f43'],['#ffe6ee','#ff758c','#ff3366'],['#e6fff9','#64dfdf','#ffd166'],['#f3e8ff','#c084fc','#f472b6']];
+
+        function buildW(txt) {
+          var sw = Math.min(820, Math.max(300, Math.floor(W * 0.82))), sh = 150;
+          sc.width = sw; sc.height = sh; sctx.clearRect(0, 0, sw, sh);
+          var fs = Math.max(30, Math.min(76, Math.floor(sw / Math.max(4, txt.length * 1.08))));
+          sctx.fillStyle = '#fff'; sctx.textAlign = 'center'; sctx.textBaseline = 'middle';
+          sctx.font = '800 ' + fs + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+          sctx.fillText(txt, sw / 2, sh / 2);
+          var d = sctx.getImageData(0, 0, sw, sh).data, step = W < 640 ? 4 : 3, pts = [];
+          for (var y = 0; y < sh; y += step) for (var x = 0; x < sw; x += step) if (d[(y * sw + x) * 4 + 3] > 140)
+            pts.push({ tx: x - sw / 2, ty: y - sh / 2, tz: (Math.random() - 0.5) * 24, x: (Math.random() - 0.5) * W * 0.7, y: (Math.random() - 0.5) * H * 0.5, z: (Math.random() - 0.5) * 260, r: 1.2 + Math.random() * 1.1, c: Math.random() > 0.35 ? '#fff7d6' : '#ff9ebb' });
+          textPts = pts.slice(0, 1200);
+        }
+        buildW(words[0]);
+
+        function launch(tx, ty) {
+          var x = tx || (W * (0.14 + Math.random() * 0.72)), y = ty || (H * (0.14 + Math.random() * 0.36));
+          rockets.push({ sx: x + (Math.random() - 0.5) * 110, sy: H + 10, tx: x, ty: y, t: 0, dur: 0.52 + Math.random() * 0.2, pal: pals[Math.floor(Math.random() * pals.length)] });
+        }
+        function burst(r) {
+          for (var i = 0; i < 72; i++) {
+            var a = (Math.PI * 2 * i) / 72 + (Math.random() - 0.5) * 0.14, s = 2 + Math.random() * 4.2;
+            sparks.push({ x: r.tx, y: r.ty, vx: Math.cos(a) * s, vy: Math.sin(a) * s, a: 1, dec: 0.013 + Math.random() * 0.012, c: r.pal[i % r.pal.length], r: 1.5 + Math.random() * 1.3 });
+          }
+        }
+
+        finaleApi.launch = launch;
+        finaleApi.nextWord = function () { wIdx = (wIdx + 1) % words.length; buildW(words[wIdx]); launch(W * 0.3, H * 0.24); launch(W * 0.7, H * 0.24); };
+        finaleApi.dragStart = function (e) { dragging = true; lx = dx0 = e.clientX; ly = dy0 = e.clientY; };
+        finaleApi.dragMove = function (e) { if (!dragging) return; rotY += (e.clientX - lx) * 0.006; rotX += (e.clientY - ly) * 0.005; lx = e.clientX; ly = e.clientY; };
+        finaleApi.dragEnd = function (e) { if (!dragging) return; dragging = false; if (Math.hypot(e.clientX - dx0, e.clientY - dy0) < 8) launch(e.clientX, e.clientY); };
+
+        if (!finaleBound) {
+          finaleBound = true;
+          canvas.addEventListener('pointerdown', function (e) { if (finaleApi.dragStart) finaleApi.dragStart(e); });
+          window.addEventListener('pointermove', function (e) { if (finaleApi.dragMove) finaleApi.dragMove(e); });
+          window.addEventListener('pointerup', function (e) { if (finaleApi.dragEnd) finaleApi.dragEnd(e); });
+          document.getElementById('btnSalvo').addEventListener('click', function () { for (var i = 0; i < 10; i++) setTimeout(function () { if (finaleApi.launch) finaleApi.launch(); }, i * 180); });
+          document.getElementById('btnNextWord').addEventListener('click', function () { if (finaleApi.nextWord) finaleApi.nextWord(); });
+        }
+
+        clearInterval(finaleInterval); clearInterval(blessInterval);
+        finaleInterval = setInterval(function () { if (finaleRunning) launch(); }, 1350);
+        launch(W * 0.28, H * 0.24); setTimeout(function () { launch(W * 0.72, H * 0.22); }, 460);
+
+        var bList = [
+          ['2027 岁岁常欢愉，万事皆胜意！', '告别 2026 的一切疲惫，奔赴满天星河与热爱'],
+          [recipient + '，新年暴富且自由！', '愿你的每一份期待都有滚烫回响，所求皆如愿'],
+          ['愿家人安康，灯火可亲！', '三餐四季皆温柔，平安顺遂伴随 2027 每一天']
+        ], bi = 0;
+        blessInterval = setInterval(function () {
+          if (!finaleRunning) return;
+          bi = (bi + 1) % bList.length;
+          var card = document.getElementById('blessingCard');
+          card.classList.add('switching');
+          setTimeout(function () {
+            document.getElementById('bTitle').textContent = bList[bi][0];
+            document.getElementById('bSub').textContent = bList[bi][1];
+            card.classList.remove('switching');
+          }, 400);
+        }, 4200);
+
+        finaleRunning = true;
+        var fr = 0;
+        function drawF() {
+          if (!finaleRunning) return;
+          fr += 0.016;
+          ctx.fillStyle = 'rgba(4,5,11,0.24)'; ctx.fillRect(0, 0, W, H);
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            ctx.fillStyle = 'rgba(255,248,230,' + (st.a * (0.55 + 0.45 * Math.sin(fr * st.sp + i))).toFixed(2) + ')';
+            ctx.beginPath(); ctx.arc(st.x, st.y, st.r, 0, Math.PI * 2); ctx.fill();
+          }
+          if (!dragging) rotY += 0.004;
+          var cy = Math.cos(rotY), sy = Math.sin(rotY), cx = Math.cos(rotX), sx = Math.sin(rotX);
+          for (var k = 0; k < textPts.length; k++) {
+            var p = textPts[k];
+            p.x += (p.tx - p.x) * 0.08; p.y += (p.ty - p.y) * 0.08; p.z += (p.tz - p.z) * 0.08;
+            var x1 = p.x * cy - p.z * sy, z1 = p.x * sy + p.z * cy, y2 = p.y * cx - z1 * sx, z2 = p.y * sx + z1 * cx;
+            var sc2 = 520 / Math.max(120, 520 + z2);
+            ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(W / 2 + x1 * sc2, H * 0.47 + y2 * sc2, Math.max(0.8, p.r * sc2), 0, Math.PI * 2); ctx.fill();
+          }
+          for (var r = rockets.length - 1; r >= 0; r--) {
+            var rk = rockets[r]; rk.t += 0.016 / rk.dur;
+            var ez = 1 - Math.pow(1 - Math.min(1, rk.t), 2);
+            ctx.fillStyle = '#fff5d1'; ctx.beginPath(); ctx.arc(rk.sx + (rk.tx - rk.sx) * ez, rk.sy + (rk.ty - rk.sy) * ez, 2.5, 0, Math.PI * 2); ctx.fill();
+            if (rk.t >= 1) { burst(rk); rockets.splice(r, 1); }
+          }
+          for (var s = sparks.length - 1; s >= 0; s--) {
+            var sp = sparks[s]; sp.vx *= 0.98; sp.vy = sp.vy * 0.98 + 0.055; sp.x += sp.vx; sp.y += sp.vy; sp.a -= sp.dec;
+            if (sp.a <= 0.02) { sparks.splice(s, 1); continue; }
+            ctx.globalAlpha = sp.a; ctx.fillStyle = sp.c; ctx.beginPath(); ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+          requestAnimationFrame(drawF);
+        }
+        drawF();
+      }
     })();
   </script>
 </body>
